@@ -778,7 +778,7 @@ input:focus,textarea:focus{outline:none;border-color:var(--euc-bright);box-shado
   border-radius:10px;color:var(--ink);font-family:var(--body);font-size:16px;transition:border-color .2s;
 }
 .emailform input:focus,.emailform textarea:focus{outline:none;border-color:var(--euc-bright)}
-.emailform textarea{resize:vertical;min-height:84px}
+.emailform textarea{min-height:84px}
 .emailsend{
   width:100%;min-height:44px;padding:11px;border-radius:10px;cursor:pointer;
   background-color:var(--euc-bright);color:#08180E;
@@ -791,11 +791,16 @@ input:focus,textarea:focus{outline:none;border-color:var(--euc-bright);box-shado
 }
 /* ---------- Mobile & accessibility overrides ---------- */
 @media (hover:none){
-  .tab:hover,.btnprimary:hover,.btnsubmit:hover,.svcchip:hover,.uploadbtn:hover,.copyemailbtn:hover,.areapill:hover,.showplaybtn:hover,.quickemailbtn:hover,.emailclose:hover,.emailsend:hover{transform:none}
+  .tab:hover,.btnprimary:hover,.btnsubmit:hover,.svcchip:hover,.uploadbtn:hover,.copyemailbtn:hover,.areapill:hover,.quickemailbtn:hover,.emailclose:hover,.emailsend:hover{transform:none}
   .tab::before,.btnprimary::before,.svcchip::before,.uploadbtn::before,.copyemailbtn::before,.areapill::before,.showplaybtn::before,.shownav::before,.quickemailbtn::before,.emailclose::before,.emailsend::before{display:none}
   .tab:not(.isactive):hover{color:var(--muted);background-color:rgba(255,255,255,.05);border-bottom-color:transparent;box-shadow:none}
   .svcchip:not(.isselected):hover{color:var(--muted);background-color:var(--surface-2);border-color:rgba(99,192,132,.28);box-shadow:none}
   .areapill:not(.isselected):hover{color:var(--euc-bright);background-color:rgba(99,192,132,.1);border-color:rgba(99,192,132,.25);box-shadow:none}
+  .btnprimary:hover,.emailsend:not(:disabled):hover,.quickemailbtn:hover{background-color:var(--euc-bright);color:#08180E;box-shadow:none}
+  .quickemailbtn:hover{box-shadow:0 4px 16px rgba(99,192,132,.4)}
+  .uploadbtn:hover{border-color:rgba(99,192,132,.38);color:var(--ink);background-color:var(--surface-2);box-shadow:none}
+  .copyemailbtn:hover{background-color:var(--surface-2);color:var(--euc-bright);border-color:rgba(99,192,132,.35);border-style:dashed;box-shadow:none}
+  .emailclose:hover{background-color:rgba(255,255,255,.06);color:var(--muted);border-color:rgba(255,255,255,.12)}
 }
 
 @media (max-width:640px), (hover:none) and (pointer:coarse){

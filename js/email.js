@@ -245,7 +245,6 @@
   var pendingFiles = 0;
   var inFlightKeys = {};
   var processing = false;
-  var needsSync = false;
   var sendNoticeTimer = null;
 
   function showError(msgText){
@@ -276,7 +275,6 @@
   }
 
   function syncInput(){
-    needsSync = false;
     if (!input || typeof DataTransfer === "undefined") return;
     if (photoFields){
       // FormSubmit overwrites files that share the same field name, so each
@@ -589,7 +587,6 @@
         var sub = suburbInput && suburbInput.value.trim();
         subjectInput.value = sub ? ("Quote enquiry for " + sub) : "Website quote enquiry";
       }
-      if (needsSync) syncInput();
       var problem = filesOk(queue);
       if (problem){
         e.preventDefault();
