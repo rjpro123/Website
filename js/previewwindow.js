@@ -54,20 +54,6 @@
       sub: "Stirling, SA"
     },
     {
-      src: "gallery/hutchman.webp",
-      thumb: "gallery/hutchman.webp",
-      alt: "Hutch Man the cat resting on the office rug",
-      title: "Hutch Man",
-      sub: "Keeping an eye on the jobs"
-    },
-    {
-      src: "gallery/adelaidelawn.webp",
-      thumb: "gallery/adelaidelawn.webp",
-      alt: "Lawn mowing and garden care job in Adelaide",
-      title: "Latest job",
-      sub: "Adelaide, SA"
-    },
-    {
       src: "gallery/gardencleanup.webp",
       thumb: "gallery/gardencleanup.webp",
       alt: "Garden bed and potted citrus care in Adelaide",
@@ -93,6 +79,13 @@
       thumb: "gallery/IMG_20261124_122459705.webp",
       alt: "Recent lawn mowing and garden care work in Adelaide",
       title: "Recent job",
+      sub: "Adelaide, SA"
+    },
+    {
+      src: "gallery/riversidelawn.webp",
+      thumb: "gallery/riversidelawn.webp",
+      alt: "Freshly mowed waterfront lawn sloping to the river with mulched palm bed",
+      title: "Waterfront lawn mow",
       sub: "Adelaide, SA"
     }
   ];
@@ -334,6 +327,8 @@
       lockedAxis = Math.abs(dx) >= Math.abs(dy) ? "x" : "y";
       if (lockedAxis === "y"){
         dragging = false;
+        activePointerId = null;
+        lockedAxis = "";
         return;
       }
       movedDrag = true;
@@ -390,10 +385,6 @@
       if (!dragging || (activePointerId !== null && e.pointerId !== activePointerId)) return;
       endDrag();
     });
-
-    window.addEventListener("blur", function(){
-      if (dragging) endDrag();
-    });
   } else {
     viewport.addEventListener("touchstart", function(e){
       if (!e.touches || e.touches.length !== 1) return;
@@ -409,6 +400,10 @@
     viewport.addEventListener("touchend", endDrag, { passive: true });
     viewport.addEventListener("touchcancel", endDrag, { passive: true });
   }
+
+  window.addEventListener("blur", function(){
+    if (dragging) endDrag();
+  });
 
   document.addEventListener("visibilitychange", function(){
     if (document.hidden) stopAuto();

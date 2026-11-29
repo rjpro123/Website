@@ -105,7 +105,7 @@ app.use((req, res, next) => {
       : zlib.createGzip({ level: 6 });
 
     const onResDrain = () => {
-      if (compressor && !compressor.destroyed) compressor.resume();
+      if (!res.writableNeedDrain && compressor && !compressor.destroyed) compressor.resume();
     };
     const cleanup = () => {
       res.removeListener('drain', onResDrain);
@@ -130,6 +130,7 @@ app.use((req, res, next) => {
     });
     compressor.on('error', () => {
       cleanup();
+      if (compressor && !compressor.destroyed) compressor.destroy();
       origEnd();
     });
   }

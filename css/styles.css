@@ -141,7 +141,7 @@ body.leaving > header,body.leaving > main{
 .btnsubmit:disabled,.emailsend:disabled{opacity:.65;cursor:wait;transform:none}
 
 .heroactions{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
-.heroactions .btnprimary,.heroactions .btnsubmit{width:auto;padding:14px 30px;display:inline-flex;align-items:center;justify-content:center}
+.heroactions .btnprimary,.heroactions .btnsubmit{width:auto;padding:14px 30px}
 
 /* ---------- Forms & photo upload ---------- */
 .mailwrap{max-width:min(620px,100%);margin:22px auto 0}
@@ -599,7 +599,7 @@ input:focus,textarea:focus{outline:none;border-color:var(--euc-bright);box-shado
 .ctaband{margin:44px 0 8px;background:var(--surface);border-radius:20px;padding:30px 22px;text-align:center}
 .ctaband h2{font-family:var(--head);font-size:clamp(1.4rem,3vw,1.9rem);color:#D6F5DC;margin-bottom:8px}
 .ctaband p{color:var(--muted);margin-bottom:18px}
-.ctaband .btnsubmit{width:auto;padding:14px 34px;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
+.ctaband .btnsubmit{width:auto;padding:14px 34px}
 
 .successicon{width:64px;height:64px;margin:0 auto 16px;border-radius:50%;background:var(--euc-soft);color:var(--euc-bright);display:grid;place-items:center;font-size:1.8rem;font-weight:700}
 .thankswrap{text-align:center;padding:56px 0 30px}
@@ -689,7 +689,7 @@ input:focus,textarea:focus{outline:none;border-color:var(--euc-bright);box-shado
 }
 
 @media (max-width:639px){
-  .brandlogo{display:block;width:min(250px,70%);height:auto;margin:0 auto}
+  .brandlogo{width:min(250px,70%)}
   .siteheader{padding:22px 0 18px}
   .navtabs{
     gap:4px;flex-wrap:nowrap;justify-content:flex-start;overflow-x:auto;

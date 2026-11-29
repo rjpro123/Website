@@ -3,8 +3,10 @@
 
   var MAX_FILES = 10;
   var MAX_BYTES = 10 * 1024 * 1024; // FormSubmit total attachment cap (10MB)
-  var MAX_DIM = 1600;               // Max width or height when compressing photos
-  var JPEG_QUALITY = 0.82;
+  var MAX_DIM = 1200;               // Max width or height for fast upload
+  var JPEG_QUALITY = 0.72;
+  var COMPRESS_MIN_BYTES = 120 * 1024;
+  var TARGET_PHOTO_BYTES = 280 * 1024;
 
   /* ---------------- Service prefill from URL or chips ---------------- */
   var subjectInput = document.getElementById("mailSubject");
@@ -38,19 +40,22 @@
   function restoreServiceChipsFromField(){
     if (!chipWrap || !servicesInput) return;
     var raw = servicesInput.value.trim();
-    if (!raw) return;
-    var chosen = raw.split(",").map(function(s){ return s.trim().toLowerCase(); }).filter(Boolean);
+    var chosen = raw ? raw.split(",").map(function(s){ return s.trim().toLowerCase(); }).filter(Boolean) : [];
+    var matchedAny = false;
     Array.prototype.forEach.call(chipWrap.querySelectorAll(".svcchip"), function(btn){
       var label = (btn.getAttribute("dataservice") || "").toLowerCase();
       var on = !!label && chosen.indexOf(label) !== -1;
+      if (on) matchedAny = true;
       btn.classList.toggle("isselected", on);
       btn.setAttribute("aria-pressed", on ? "true" : "false");
     });
-    var active = syncServicesField();
-    if (subjectInput && active.length){
-      var autoText = "Quote for " + active.join(", ");
-      if (subjectInput.value.trim() === autoText){
-        lastAutoSubject = autoText;
+    if (!raw || matchedAny){
+      var active = syncServicesField();
+      if (subjectInput && active.length){
+        var autoText = "Quote for " + active.join(", ");
+        if (subjectInput.value.trim() === autoText){
+          lastAutoSubject = autoText;
+        }
       }
     }
   }
@@ -240,6 +245,8 @@
   var pendingFiles = 0;
   var inFlightKeys = {};
   var processing = false;
+  var needsSync = false;
+  var sendNoticeTimer = null;
 
   function showError(msgText){
     if (!errEl) return;
@@ -269,6 +276,7 @@
   }
 
   function syncInput(){
+    needsSync = false;
     if (!input || typeof DataTransfer === "undefined") return;
     if (photoFields){
       // FormSubmit overwrites files that share the same field name, so each
@@ -309,7 +317,7 @@
     queue.forEach(function(f, idx){
       var box = document.createElement("div");
       box.className = "thumb";
-      if (f.size > MAX_BYTES || overTotal || idx >= MAX_FILES){
+      if (overTotal || idx >= MAX_FILES){
         box.classList.add("isbad");
       }
 
@@ -369,9 +377,33 @@
     showError(extraNotice || filesOk(queue));
   }
 
+  function encodeJpeg(img, w, h, maxDim, quality){
+    return new Promise(function(resolve){
+      var scale = Math.min(1, maxDim / Math.max(w, h));
+      var tw = Math.max(1, Math.round(w * scale));
+      var th = Math.max(1, Math.round(h * scale));
+      var canvas = document.createElement("canvas");
+      canvas.width = tw;
+      canvas.height = th;
+      var ctx = canvas.getContext("2d");
+      if (!ctx){
+        resolve(null);
+        return;
+      }
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, tw, th);
+      ctx.drawImage(img, 0, 0, tw, th);
+      canvas.toBlob(function(blob){
+        canvas.width = 0;
+        canvas.height = 0;
+        resolve(blob);
+      }, "image/jpeg", quality);
+    });
+  }
+
   function compressImage(file){
     return new Promise(function(resolve){
-      if (!isImageFile(file) || file.type === "image/gif" || /\.gif$/i.test(file.name || "") || file.size < 350 * 1024){
+      if (!isImageFile(file) || file.type === "image/gif" || /\.gif$/i.test(file.name || "") || file.size < COMPRESS_MIN_BYTES){
         resolve(file);
         return;
       }
@@ -386,25 +418,14 @@
           resolve(file);
           return;
         }
-        var scale = Math.min(1, MAX_DIM / Math.max(w, h));
-        var tw = Math.round(w * scale);
-        var th = Math.round(h * scale);
-
-        var canvas = document.createElement("canvas");
-        canvas.width = tw;
-        canvas.height = th;
-        var ctx = canvas.getContext("2d");
-        if (!ctx){
-          resolve(file);
-          return;
-        }
-        ctx.fillStyle = "#ffffff";
-        ctx.fillRect(0, 0, tw, th);
-        ctx.drawImage(img, 0, 0, tw, th);
-
-        canvas.toBlob(function(blob){
-          canvas.width = 0;
-          canvas.height = 0;
+        encodeJpeg(img, w, h, MAX_DIM, JPEG_QUALITY).then(function(firstBlob){
+          if (firstBlob && firstBlob.size > TARGET_PHOTO_BYTES){
+            return encodeJpeg(img, w, h, 960, 0.62).then(function(secondBlob){
+              return (secondBlob && secondBlob.size < firstBlob.size) ? secondBlob : firstBlob;
+            });
+          }
+          return firstBlob;
+        }).then(function(blob){
           if (!blob || blob.size >= file.size){
             resolve(file);
             return;
@@ -415,7 +436,7 @@
             lastModified: file.lastModified || Date.now()
           });
           resolve(newFile);
-        }, "image/jpeg", JPEG_QUALITY);
+        });
       };
       img.onerror = function(){
         URL.revokeObjectURL(url);
@@ -547,6 +568,10 @@
     form.addEventListener("submit", function(e){
       if (nameInput) nameInput.value = nameInput.value.trim();
       if (msgInput) msgInput.value = msgInput.value.trim();
+      if (suburbInput) suburbInput.value = suburbInput.value.trim();
+      if (subjectInput) subjectInput.value = subjectInput.value.trim();
+      var phoneInput = document.getElementById("mailPhone");
+      if (phoneInput) phoneInput.value = phoneInput.value.trim();
       var emailInput = document.getElementById("mailEmail");
       if (emailInput) emailInput.value = emailInput.value.trim();
 
@@ -564,7 +589,7 @@
         var sub = suburbInput && suburbInput.value.trim();
         subjectInput.value = sub ? ("Quote enquiry for " + sub) : "Website quote enquiry";
       }
-      syncInput();
+      if (needsSync) syncInput();
       var problem = filesOk(queue);
       if (problem){
         e.preventDefault();
@@ -575,13 +600,38 @@
         }
         return;
       }
+      if (sendNoticeTimer){
+        clearTimeout(sendNoticeTimer);
+        sendNoticeTimer = null;
+      }
       if (submitBtn){
         submitBtn.disabled = true;
-        submitBtn.textContent = "Sending...";
+        if (queue.length){
+          submitBtn.textContent = "Sending " + queue.length + " photo" + (queue.length === 1 ? "" : "s") + " (" + formatSize(totalBytes(queue)) + ")...";
+          if (statusEl){
+            sendNoticeTimer = setTimeout(function(){
+              statusEl.textContent = "Uploading photos, almost done...";
+              statusEl.hidden = false;
+            }, 4000);
+          }
+        } else {
+          submitBtn.textContent = "Sending...";
+        }
+      }
+    });
+
+    window.addEventListener("pagehide", function(){
+      if (sendNoticeTimer){
+        clearTimeout(sendNoticeTimer);
+        sendNoticeTimer = null;
       }
     });
 
     window.addEventListener("pageshow", function(){
+      if (sendNoticeTimer){
+        clearTimeout(sendNoticeTimer);
+        sendNoticeTimer = null;
+      }
       if (submitBtn){
         submitBtn.disabled = false;
         submitBtn.textContent = "Send Message";
@@ -589,6 +639,8 @@
       restoreServiceChipsFromField();
       singleChipSyncers.forEach(function(fn){ fn(); });
       syncSuburbPills();
+      if (queue.length || (photoFields && photoFields.children.length)) syncInput();
+      renderQueue();
     });
   }
 })();

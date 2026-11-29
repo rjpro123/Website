@@ -142,7 +142,9 @@
     });
 
     range.addEventListener("change", function(){
-      applyPercent(range.value);
+      var nextVal = clamp(range.value);
+      if (nextVal === currentPercent) return;
+      applyPercent(nextVal);
       if (!dragging) startPairCycle();
     });
 
@@ -172,7 +174,8 @@
         applyPercent(percentFromEvent(e));
       });
 
-      stage.addEventListener("pointermove", function(e){
+      window.addEventListener("pointermove", function(e){
+        if (!dragging && !pendingTouch) return;
         if (activePointerId !== null && e.pointerId !== activePointerId) return;
         if (pendingTouch){
           var dx = e.clientX - touchStartX;
@@ -191,11 +194,11 @@
           applyPercent(percentFromEvent(e));
           return;
         }
-        if (!dragging) return;
         applyPercent(percentFromEvent(e));
       });
 
       function onPointerEnd(e){
+        if (!dragging && !pendingTouch) return;
         if (e && e.pointerId !== undefined && activePointerId !== null && e.pointerId !== activePointerId) return;
         if (pendingTouch){
           pendingTouch = false;
@@ -206,7 +209,6 @@
           }
           return;
         }
-        if (!dragging) return;
         var pid = activePointerId;
         dragging = false;
         activePointerId = null;
@@ -217,8 +219,8 @@
         startPairCycle();
       }
 
-      stage.addEventListener("pointerup", onPointerEnd);
-      stage.addEventListener("pointercancel", onPointerEnd);
+      window.addEventListener("pointerup", onPointerEnd);
+      window.addEventListener("pointercancel", onPointerEnd);
       stage.addEventListener("lostpointercapture", onPointerEnd);
       window.addEventListener("blur", function(){
         if (dragging || pendingTouch) onPointerEnd();
