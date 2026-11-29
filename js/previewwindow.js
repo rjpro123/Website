@@ -115,7 +115,6 @@
         thumbBtn.type = "button";
         thumbBtn.className = "showthumb";
         thumbBtn.setAttribute("role", "tab");
-        thumbBtn.setAttribute("datashowidx", String(i));
         thumbBtn.setAttribute("aria-label", "View " + item.title);
         thumbBtn.setAttribute("aria-selected", i === 0 ? "true" : "false");
 

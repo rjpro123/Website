@@ -187,7 +187,6 @@ app.use((req, res, next) => {
   }
   const cleanPath = p.length > 1 ? p.replace(/\/+$/, '') : p;
   if (
-    p.startsWith('/.') ||
     p.includes('/.') ||
     cleanPath === '/public' ||
     cleanPath.startsWith('/public/') ||

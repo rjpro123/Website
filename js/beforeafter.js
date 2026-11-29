@@ -124,7 +124,6 @@
         dot.type = "button";
         dot.className = "beforeafterdot" + (i === 0 ? " isactive" : "");
         dot.setAttribute("role", "tab");
-        dot.setAttribute("datapairidx", String(i));
         dot.setAttribute("aria-label", "View " + title);
         dot.setAttribute("aria-selected", i === 0 ? "true" : "false");
         dot.addEventListener("click", function(e){

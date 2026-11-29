@@ -152,6 +152,10 @@
   bindSingleChipGroup("wasteChips", "mailGreenWaste");
   bindSingleChipGroup("timingChips", "mailTiming");
 
+  function prefersReducedMotion(){
+    return !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  }
+
   /* ---------------- Interactive suburb pills ---------------- */
   var areasList = document.getElementById("areasList");
   var suburbInput = document.getElementById("mailSuburb");
@@ -181,8 +185,7 @@
       syncSuburbPills();
 
       if (mailFormEl && mailFormEl.scrollIntoView){
-        var reduceScroll = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-        mailFormEl.scrollIntoView({ behavior: reduceScroll ? "auto" : "smooth", block: "start" });
+        mailFormEl.scrollIntoView({ behavior: prefersReducedMotion() ? "auto" : "smooth", block: "start" });
       }
       setTimeout(function(){
         if (nameInput && !nameInput.value.trim()) nameInput.focus({ preventScroll: true });
@@ -592,8 +595,7 @@
         e.preventDefault();
         showError(problem);
         if (dropZone || input){
-          var reduceErrScroll = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-          (dropZone || input).scrollIntoView({ behavior: reduceErrScroll ? "auto" : "smooth", block: "center" });
+          (dropZone || input).scrollIntoView({ behavior: prefersReducedMotion() ? "auto" : "smooth", block: "center" });
         }
         return;
       }

@@ -96,13 +96,30 @@ a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible{
 .emailclose:hover::before,
 .emailsend:not(:disabled):hover::before{opacity:1}
 
+.tab,
+.btnprimary,
+.svcchip,
+.uploadbtn,
+.copyemailbtn,
+.areapill,
+.showplaybtn,
+.quickemailbtn,
+.emailclose,
+.emailsend{
+  transition:transform .42s cubic-bezier(.22,1,.36,1), background-color .45s cubic-bezier(.22,1,.36,1), border-color .45s cubic-bezier(.22,1,.36,1), box-shadow .45s cubic-bezier(.22,1,.36,1), color .38s cubic-bezier(.22,1,.36,1), opacity .2s;
+}
+.tab.isactive::before,
+.svcchip.isselected::before,
+.areapill.isselected::before{
+  background:radial-gradient(105px circle at var(--mx, 50%) var(--my, 50%), rgba(226,255,235,.46) 0%, rgba(155,236,182,.18) 48%, rgba(99,192,132,0) 78%);
+}
+
 .tab{
   min-height:46px;padding:0 22px;border-radius:999px;border-bottom:2px solid transparent;
   display:inline-flex;align-items:center;justify-content:center;
   font-family:var(--head);font-weight:700;font-size:.88rem;
   color:var(--muted);background-color:rgba(255,255,255,.05);text-decoration:none;
   box-shadow:inset 0 0 0 1px transparent, 0 0 0 rgba(16,66,37,0);
-  transition:transform .42s cubic-bezier(.22,1,.36,1), background-color .45s cubic-bezier(.22,1,.36,1), border-color .45s cubic-bezier(.22,1,.36,1), box-shadow .45s cubic-bezier(.22,1,.36,1), color .38s cubic-bezier(.22,1,.36,1);
 }
 .tab:hover{
   color:#C9EBD2;background-color:#061A0E;border-bottom-color:rgba(62,126,86,.58);
@@ -113,9 +130,6 @@ a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible{
 .tab.isactive{
   background-color:var(--euc-bright);color:#08180E;border-bottom:2px solid var(--euc-bright);
   box-shadow:0 6px 18px rgba(99,192,132,.25);
-}
-.tab.isactive::before{
-  background:radial-gradient(105px circle at var(--mx, 50%) var(--my, 50%), rgba(226,255,235,.46) 0%, rgba(155,236,182,.18) 48%, rgba(99,192,132,0) 78%);
 }
 .tab.isactive:hover{
   background-color:#6AC98C;color:#08180E;border-bottom-color:#74CD93;
@@ -181,7 +195,6 @@ body.leaving > header,body.leaving > main{
   background-color:var(--euc-bright);color:#08180E;border:none;border-radius:16px;
   font-family:var(--head);font-weight:800;font-size:1rem;line-height:1.2;
   text-align:center;text-decoration:none;white-space:normal;overflow-wrap:break-word;cursor:pointer;
-  transition:transform .42s cubic-bezier(.22,1,.36,1), background-color .45s cubic-bezier(.22,1,.36,1), box-shadow .45s cubic-bezier(.22,1,.36,1), color .38s cubic-bezier(.22,1,.36,1), opacity .2s;
 }
 .btnprimary:hover{
   background-color:#061A0E;color:#C9EBD2;
@@ -251,17 +264,13 @@ input:focus,textarea:focus{outline:none;border-color:var(--euc-bright);box-shado
   padding:8px 14px;border-radius:999px;cursor:pointer;
   background-color:var(--surface-2);border:1px solid rgba(99,192,132,.28);
   color:var(--muted);font-family:var(--head);font-weight:700;font-size:.8rem;
-  transition:transform .42s cubic-bezier(.22,1,.36,1), background-color .45s cubic-bezier(.22,1,.36,1), border-color .45s cubic-bezier(.22,1,.36,1), box-shadow .45s cubic-bezier(.22,1,.36,1), color .38s cubic-bezier(.22,1,.36,1);
 }
-.svcchip:hover{
+.svcchip:hover,.areapill:hover{
   color:#C9EBD2;background-color:#061A0E;border-color:rgba(62,126,86,.58);
   box-shadow:0 6px 16px rgba(6,28,15,.55);transform:translateY(-1px);
 }
-.svcchip.isselected{background-color:var(--euc-bright);color:#08180E;border-color:var(--euc-bright)}
-.svcchip.isselected::before{
-  background:radial-gradient(105px circle at var(--mx, 50%) var(--my, 50%), rgba(226,255,235,.46) 0%, rgba(155,236,182,.18) 48%, rgba(99,192,132,0) 78%);
-}
-.svcchip.isselected:hover{background-color:#6AC98C;color:#08180E;border-color:#74CD93;box-shadow:0 8px 20px rgba(99,192,132,.32)}
+.svcchip.isselected,.areapill.isselected{background-color:var(--euc-bright);color:#08180E;border-color:var(--euc-bright)}
+.svcchip.isselected:hover,.areapill.isselected:hover{background-color:#6AC98C;color:#08180E;border-color:#74CD93;box-shadow:0 8px 20px rgba(99,192,132,.32)}
 .formtrust{margin:12px 0 0;text-align:center;font-size:.78rem;color:var(--muted);line-height:1.5}
 
 /* Photo upload */
@@ -273,7 +282,6 @@ input:focus,textarea:focus{outline:none;border-color:var(--euc-bright);box-shado
   width:100%;min-height:58px;padding:16px 24px;border-radius:16px;cursor:pointer;
   background-color:var(--surface-2);border:2px dashed rgba(99,192,132,.38);
   font-family:var(--head);font-weight:700;font-size:.98rem;color:var(--ink);
-  transition:transform .42s cubic-bezier(.22,1,.36,1), background-color .45s cubic-bezier(.22,1,.36,1), border-color .45s cubic-bezier(.22,1,.36,1), box-shadow .45s cubic-bezier(.22,1,.36,1), color .38s cubic-bezier(.22,1,.36,1);
 }
 .uploadbtn:hover,.uploadbtn.isdrag{
   border-color:rgba(62,126,86,.65);color:#C9EBD2;background-color:#061A0E;
@@ -312,7 +320,6 @@ input:focus,textarea:focus{outline:none;border-color:var(--euc-bright);box-shado
   background-color:var(--surface-2);border:1.5px dashed rgba(99,192,132,.35);
   color:var(--euc-bright);font-family:var(--head);font-weight:700;font-size:.98rem;
   display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
-  transition:transform .42s cubic-bezier(.22,1,.36,1), background-color .45s cubic-bezier(.22,1,.36,1), border-color .45s cubic-bezier(.22,1,.36,1), box-shadow .45s cubic-bezier(.22,1,.36,1), color .38s cubic-bezier(.22,1,.36,1);
 }
 .copyemailbtn:hover{
   background-color:#061A0E;color:#C9EBD2;border-color:rgba(62,126,86,.62);border-style:solid;
@@ -323,9 +330,9 @@ input:focus,textarea:focus{outline:none;border-color:var(--euc-bright);box-shado
 .copyemailbtn.copied{border-style:solid;border-color:var(--euc-bright);background:var(--euc-soft)}
 .copyemailbtn.copied .copyemailhint{color:var(--euc-bright)}
 
-/* ---------- What to expect ---------- */
-.whattoexpect{margin:34px 0 8px;background:var(--surface);border-radius:20px;padding:26px 20px 22px}
-.expecttitle{font-family:var(--head);font-size:clamp(1.3rem,3vw,1.7rem);color:#D6F5DC;margin-bottom:16px;text-align:center}
+/* ---------- What to expect & FAQ shared card ---------- */
+.whattoexpect,.faqsection{margin:34px 0 8px;background:var(--surface);border-radius:20px;padding:26px 20px 22px}
+.expecttitle,.faqheading{font-family:var(--head);font-size:clamp(1.3rem,3vw,1.7rem);color:#D6F5DC;margin-bottom:16px;text-align:center}
 .expectsteps{list-style:none;padding:0;margin:0;display:grid;gap:16px}
 .expectsteps li{display:flex;align-items:flex-start;gap:14px}
 .stepnum{
@@ -348,22 +355,10 @@ input:focus,textarea:focus{outline:none;border-color:var(--euc-bright);box-shado
   font-family:var(--head);font-weight:700;font-size:.8rem;color:var(--euc-bright);
   background-color:rgba(99,192,132,.1);border:1px solid rgba(99,192,132,.25);
   border-radius:999px;padding:7px 14px;white-space:nowrap;cursor:pointer;
-  transition:transform .42s cubic-bezier(.22,1,.36,1), background-color .45s cubic-bezier(.22,1,.36,1), border-color .45s cubic-bezier(.22,1,.36,1), box-shadow .45s cubic-bezier(.22,1,.36,1), color .38s cubic-bezier(.22,1,.36,1);
 }
-.areapill:hover{
-  color:#C9EBD2;background-color:#061A0E;border-color:rgba(62,126,86,.58);
-  box-shadow:0 6px 16px rgba(6,28,15,.55);transform:translateY(-1px);
-}
-.areapill.isselected{background-color:var(--euc-bright);color:#08180E;border-color:var(--euc-bright)}
-.areapill.isselected::before{
-  background:radial-gradient(105px circle at var(--mx, 50%) var(--my, 50%), rgba(226,255,235,.46) 0%, rgba(155,236,182,.18) 48%, rgba(99,192,132,0) 78%);
-}
-.areapill.isselected:hover{background-color:#6AC98C;color:#08180E;border-color:#74CD93;box-shadow:0 8px 20px rgba(99,192,132,.32)}
 .areasnote{color:var(--faint);font-size:.78rem}
 
 /* ---------- FAQ ---------- */
-.faqsection{margin:34px 0 8px;background:var(--surface);border-radius:20px;padding:26px 20px 22px}
-.faqheading{font-family:var(--head);font-size:clamp(1.3rem,3vw,1.7rem);color:#D6F5DC;margin-bottom:16px;text-align:center}
 .faqitem{border-bottom:1px solid rgba(255,255,255,.08);padding:14px 0}
 .faqitem:last-child{border-bottom:none}
 .faqitem summary{
@@ -464,7 +459,7 @@ input:focus,textarea:focus{outline:none;border-color:var(--euc-bright);box-shado
   position:absolute;left:0;right:0;bottom:0;height:3px;z-index:5;
   background:rgba(255,255,255,.12);pointer-events:none;
 }
-.beforeafterprogressfill{
+.beforeafterprogressfill,.showprogressfill{
   width:100%;height:100%;background:var(--euc-bright);
   transform-origin:left center;transform:scaleX(0);
 }
@@ -604,7 +599,6 @@ input:focus,textarea:focus{outline:none;border-color:var(--euc-bright);box-shado
   padding:7px 14px;border-radius:999px;
   background-color:rgba(10,14,11,.86);border:1px solid rgba(99,192,132,.38);
   color:#fff;font-family:var(--head);font-weight:700;font-size:.78rem;
-  transition:transform .42s cubic-bezier(.22,1,.36,1), background-color .45s cubic-bezier(.22,1,.36,1), border-color .45s cubic-bezier(.22,1,.36,1), box-shadow .45s cubic-bezier(.22,1,.36,1), color .38s cubic-bezier(.22,1,.36,1);
   -webkit-tap-highlight-color:transparent;
 }
 .showplaybtn svg{width:14px;height:14px;color:var(--euc-bright);flex:none;transition:color .38s}
@@ -658,10 +652,6 @@ input:focus,textarea:focus{outline:none;border-color:var(--euc-bright);box-shado
 .showprogress{
   position:absolute;left:0;right:0;bottom:0;height:3px;z-index:5;
   background:rgba(255,255,255,.12);
-}
-.showprogressfill{
-  width:100%;height:100%;background:var(--euc-bright);
-  transform-origin:left center;transform:scaleX(0);
 }
 
 @media (max-width:639px){
@@ -732,7 +722,6 @@ input:focus,textarea:focus{outline:none;border-color:var(--euc-bright);box-shado
   width:56px;height:56px;border-radius:50%;
   background-color:var(--euc-bright);color:#08180E;
   display:grid;place-items:center;box-shadow:0 4px 16px rgba(99,192,132,.4);
-  transition:transform .42s cubic-bezier(.22,1,.36,1), background-color .45s cubic-bezier(.22,1,.36,1), box-shadow .45s cubic-bezier(.22,1,.36,1), color .38s cubic-bezier(.22,1,.36,1);
   text-decoration:none;border:none;cursor:pointer;
 }
 .quickemailbtn svg{width:30px;height:30px;pointer-events:none}
@@ -768,7 +757,6 @@ input:focus,textarea:focus{outline:none;border-color:var(--euc-bright);box-shado
   width:32px;height:32px;border-radius:50%;cursor:pointer;
   background-color:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);
   color:var(--muted);font-size:1.2rem;line-height:1;display:grid;place-items:center;
-  transition:transform .42s cubic-bezier(.22,1,.36,1), background-color .45s cubic-bezier(.22,1,.36,1), border-color .45s cubic-bezier(.22,1,.36,1), color .38s cubic-bezier(.22,1,.36,1);
 }
 .emailclose:hover{background-color:#061A0E;color:#C9EBD2;border-color:rgba(62,126,86,.58)}
 .emailform{padding:14px 16px 16px;display:flex;flex-direction:column;gap:10px}
@@ -783,7 +771,6 @@ input:focus,textarea:focus{outline:none;border-color:var(--euc-bright);box-shado
   width:100%;min-height:44px;padding:11px;border-radius:10px;cursor:pointer;
   background-color:var(--euc-bright);color:#08180E;
   font-family:var(--head);font-weight:700;font-size:.92rem;border:none;
-  transition:transform .42s cubic-bezier(.22,1,.36,1), background-color .45s cubic-bezier(.22,1,.36,1), box-shadow .45s cubic-bezier(.22,1,.36,1), color .38s cubic-bezier(.22,1,.36,1), opacity .2s;
 }
 .emailsend:not(:disabled):hover{
   background-color:#061A0E;color:#C9EBD2;
@@ -814,14 +801,11 @@ input:focus,textarea:focus{outline:none;border-color:var(--euc-bright);box-shado
     gap:4px;flex-wrap:nowrap;justify-content:flex-start;overflow-x:auto;
     -ms-overflow-style:none;scrollbar-width:none;margin:0 0 10px;padding:0 2px;-webkit-overflow-scrolling:touch;
   }
-  .navtabs .tab:first-child{margin-left:auto}
-  .navtabs .tab:last-child{margin-right:auto}
-  .navtabs::-webkit-scrollbar{display:none}
+  .navtabs .tab:first-child,.footlinks a:first-child{margin-left:auto}
+  .navtabs .tab:last-child,.footlinks a:last-child{margin-right:auto}
+  .navtabs::-webkit-scrollbar,.footlinks::-webkit-scrollbar{display:none}
   .tab{flex:none;min-height:40px;padding:0 10px;font-size:.78rem;white-space:nowrap;line-height:1}
   .footlinks{gap:6px;flex-wrap:nowrap;justify-content:flex-start;overflow-x:auto;-ms-overflow-style:none;scrollbar-width:none;padding-bottom:2px}
-  .footlinks a:first-child{margin-left:auto}
-  .footlinks a:last-child{margin-right:auto}
-  .footlinks::-webkit-scrollbar{display:none}
   .footlinks a{flex:none;white-space:nowrap;padding:11px 8px;font-size:.9rem}
   .svcpage{gap:8px;margin:24px 0 8px}
   .svc{display:flex;align-items:flex-start;gap:12px;padding:14px;border-radius:14px}
