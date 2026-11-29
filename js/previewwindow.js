@@ -54,13 +54,6 @@
       sub: "Stirling, SA"
     },
     {
-      src: "gallery/gardencleanup.webp",
-      thumb: "gallery/gardencleanup.webp",
-      alt: "Garden bed and potted citrus care in Adelaide",
-      title: "Garden bed care",
-      sub: "Adelaide, SA"
-    },
-    {
       src: "gallery/villahedge.webp",
       thumb: "gallery/villahedge.webp",
       alt: "Boxed front hedge and edged lawn at a sandstone villa in Adelaide",
