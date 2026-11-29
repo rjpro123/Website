@@ -21,6 +21,17 @@
     var offset = (tabRect.left - navRect.left) + nav.scrollLeft - (nav.clientWidth / 2) + (tabRect.width / 2);
     nav.scrollLeft = Math.max(0, offset);
   }
+  var GLOW_SELECTOR = ".tab,.svcchip,.areapill,.uploadbtn,.copyemailbtn,.btnprimary,.emailsend,.showplaybtn,.shownav,.emailclose,.quickemailbtn";
+  var updateButtonGlow = function(e){
+    if (e.pointerType === "touch") return;
+    var btn = e.target && e.target.closest ? e.target.closest(GLOW_SELECTOR) : null;
+    if (!btn) return;
+    var rect = btn.getBoundingClientRect();
+    btn.style.setProperty("--mx", (e.clientX - rect.left).toFixed(1) + "px");
+    btn.style.setProperty("--my", (e.clientY - rect.top).toFixed(1) + "px");
+  };
+  document.addEventListener("pointerover", updateButtonGlow);
+  document.addEventListener("pointermove", updateButtonGlow);
 
   // Ensure FormSubmit _next redirects back to the current origin's thanks.html
   var nextInputs = document.querySelectorAll('input[name="_next"]');
