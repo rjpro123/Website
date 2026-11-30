@@ -27,7 +27,7 @@
   <link rel="preload" as="image" href="gallery/rosebed.webp" fetchpriority="high">
   <link rel="preload" as="image" href="gallery/beforeandafterphotos/lawnresetafter.webp">
   <link rel="preload" as="image" href="gallery/beforeandafterphotos/lawnresetbefore.webp">
-  <link rel="stylesheet" href="css/styles.css?v=186">
+  <link rel="stylesheet" href="css/styles.css?v=187">
 </head>
 <body>
 
@@ -76,12 +76,11 @@
       <button type="button" class="shownav showprev" id="showPrevBtn" aria-label="Previous photo">&#8249;</button>
       <button type="button" class="shownav shownext" id="showNextBtn" aria-label="Next photo">&#8250;</button>
 
-      <div class="showoverlaybottom">
-        <div class="showcaption" id="showCaption"></div>
-        <div class="showthumbs" id="showThumbs" role="tablist" aria-label="Choose a photo"></div>
-      </div>
-
       <div class="showprogress" aria-hidden="true"><div class="showprogressfill" id="showProgress"></div></div>
+    </div>
+    <div class="showoverlaybottom">
+      <div class="showcaption" id="showCaption"></div>
+      <div class="showthumbs" id="showThumbs" role="tablist" aria-label="Choose a photo"></div>
     </div>
   </section>
 
@@ -119,6 +118,8 @@
             </div>
           </div>
 
+          <span class="balabel balabelbefore" aria-hidden="true">Before</span>
+          <span class="balabel balabelafter" aria-hidden="true">After</span>
           <input type="range" class="beforeafterrange" min="0" max="100" value="50" step="0.5" aria-label="Before and after comparison slider" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50">
           <div class="beforeafterprogress" aria-hidden="true"><div class="beforeafterprogressfill"></div></div>
         </div>
@@ -169,15 +170,15 @@
       <input type="hidden" name="_captcha" value="false">
       <input type="hidden" name="_next" value="thanks.html">
       <input type="text" name="_honey" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
-      <input type="text" name="Name" placeholder="Your name" required>
-      <input type="email" name="Email" placeholder="Your email" required>
+      <input type="text" name="Name" enterkeyhint="next" placeholder="Your name" required>
+      <input type="email" name="Email" enterkeyhint="next" placeholder="Your email" required>
       <textarea name="Message" rows="3" placeholder="What do you need?" required></textarea>
       <button type="submit" class="emailsend">Send</button>
     </form>
   </div>
 
 <script src="js/script.js?v=179"></script>
-<script src="js/emailwindow.js?v=176"></script>
+<script src="js/emailwindow.js?v=177"></script>
 <script src="js/gallerypreload.js?v=175"></script>
 <script src="js/previewwindow.js?v=184"></script>
 <script src="js/beforeafter.js?v=180"></script>

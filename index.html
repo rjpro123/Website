@@ -24,7 +24,7 @@
   <meta name="twitter:title" content="Souwest Lawn & Garden Service | Lawn & Garden Maintenance Adelaide">
   <meta name="twitter:description" content="Free quote for lawn and garden maintenance across Adelaide. Mowing, hedging, tree work, spraying, garden clean ups, new turf and more.">
   <meta name="twitter:image" content="https://rjpro123.github.io/Website/assets/logo.png">
-  <link rel="stylesheet" href="css/styles.css?v=186">
+  <link rel="stylesheet" href="css/styles.css?v=187">
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -69,7 +69,7 @@
   }
   </script>
 </head>
-<body>
+<body class="quotepage">
 
 <div class="maintenancebanner" role="status">
   <span class="mainttext">We are currently under maintenance — back soon!</span>
@@ -112,19 +112,19 @@
       <h2>Write your message</h2>
       <div class="field">
         <label for="mailName">Your name</label>
-        <input id="mailName" name="Name" type="text" autocomplete="name" placeholder="Your full name" required>
+        <input id="mailName" name="Name" type="text" autocomplete="name" enterkeyhint="next" placeholder="Your full name" required>
       </div>
       <div class="field">
         <label for="mailEmail">Your email</label>
-        <input id="mailEmail" name="Email" type="email" autocomplete="email" placeholder="you@example.com" required>
+        <input id="mailEmail" name="Email" type="email" autocomplete="email" enterkeyhint="next" placeholder="you@example.com" required>
       </div>
       <div class="field">
         <label for="mailPhone">Phone <span class="optional">(optional)</span></label>
-        <input id="mailPhone" name="Phone" type="tel" autocomplete="tel" placeholder="0412 345 678">
+        <input id="mailPhone" name="Phone" type="tel" inputmode="tel" autocomplete="tel" enterkeyhint="next" placeholder="0412 345 678">
       </div>
       <div class="field">
         <label for="mailSuburb">Suburb <span class="optional">(optional)</span></label>
-        <input id="mailSuburb" name="Suburb" type="text" autocomplete="address-level2" placeholder="Marion, Brighton, Glenelg...">
+        <input id="mailSuburb" name="Suburb" type="text" autocomplete="address-level2" enterkeyhint="next" placeholder="Marion, Brighton, Glenelg...">
       </div>
       <div class="field">
         <label>What do you need done? <span class="optional">(tap to add)</span></label>
@@ -139,47 +139,52 @@
           <button type="button" class="svcchip" dataservice="Turf" aria-pressed="false">Turf</button>
         </div>
       </div>
-      <div class="field">
-        <label>Yard size <span class="optional">(optional)</span></label>
-        <input type="hidden" id="mailYardSize" name="Yard Size" value="">
-        <div class="svcchips" id="sizeChips" role="group" aria-label="Yard size">
-          <button type="button" class="svcchip" datavalue="Small courtyard" aria-pressed="false">Small courtyard</button>
-          <button type="button" class="svcchip" datavalue="Standard yard" aria-pressed="false">Standard yard</button>
-          <button type="button" class="svcchip" datavalue="Large yard" aria-pressed="false">Large yard</button>
+      <details class="moreopts" id="moreOpts">
+        <summary>Add yard &amp; timing details <span class="optional">(optional)</span></summary>
+        <div class="moreoptsbody">
+          <div class="field">
+            <label>Yard size</label>
+            <input type="hidden" id="mailYardSize" name="Yard Size" value="">
+            <div class="svcchips" id="sizeChips" role="group" aria-label="Yard size">
+              <button type="button" class="svcchip" datavalue="Small courtyard" aria-pressed="false">Small courtyard</button>
+              <button type="button" class="svcchip" datavalue="Standard yard" aria-pressed="false">Standard yard</button>
+              <button type="button" class="svcchip" datavalue="Large yard" aria-pressed="false">Large yard</button>
+            </div>
+          </div>
+          <div class="field">
+            <label>How often?</label>
+            <input type="hidden" id="mailFrequency" name="Frequency" value="">
+            <div class="svcchips" id="freqChips" role="group" aria-label="Frequency">
+              <button type="button" class="svcchip" datavalue="Single visit" aria-pressed="false">Single visit</button>
+              <button type="button" class="svcchip" datavalue="Weekly" aria-pressed="false">Weekly</button>
+              <button type="button" class="svcchip" datavalue="Fortnightly" aria-pressed="false">Fortnightly</button>
+              <button type="button" class="svcchip" datavalue="Monthly" aria-pressed="false">Monthly</button>
+            </div>
+          </div>
+          <div class="field">
+            <label>Green waste</label>
+            <input type="hidden" id="mailGreenWaste" name="Green Waste" value="">
+            <div class="svcchips" id="wasteChips" role="group" aria-label="Green waste">
+              <button type="button" class="svcchip" datavalue="Use my green bin" aria-pressed="false">Use my green bin</button>
+              <button type="button" class="svcchip" datavalue="Take green waste away" aria-pressed="false">Take green waste away</button>
+              <button type="button" class="svcchip" datavalue="Leave clippings on lawn" aria-pressed="false">Leave clippings on lawn</button>
+            </div>
+          </div>
+          <div class="field">
+            <label>When do you need it?</label>
+            <input type="hidden" id="mailTiming" name="Timing" value="">
+            <div class="svcchips" id="timingChips" role="group" aria-label="Timing">
+              <button type="button" class="svcchip" datavalue="ASAP" aria-pressed="false">ASAP</button>
+              <button type="button" class="svcchip" datavalue="This week" aria-pressed="false">This week</button>
+              <button type="button" class="svcchip" datavalue="Next week" aria-pressed="false">Next week</button>
+              <button type="button" class="svcchip" datavalue="Flexible" aria-pressed="false">Flexible</button>
+            </div>
+          </div>
         </div>
-      </div>
-      <div class="field">
-        <label>How often? <span class="optional">(optional)</span></label>
-        <input type="hidden" id="mailFrequency" name="Frequency" value="">
-        <div class="svcchips" id="freqChips" role="group" aria-label="Frequency">
-          <button type="button" class="svcchip" datavalue="Single visit" aria-pressed="false">Single visit</button>
-          <button type="button" class="svcchip" datavalue="Weekly" aria-pressed="false">Weekly</button>
-          <button type="button" class="svcchip" datavalue="Fortnightly" aria-pressed="false">Fortnightly</button>
-          <button type="button" class="svcchip" datavalue="Monthly" aria-pressed="false">Monthly</button>
-        </div>
-      </div>
-      <div class="field">
-        <label>Green waste <span class="optional">(optional)</span></label>
-        <input type="hidden" id="mailGreenWaste" name="Green Waste" value="">
-        <div class="svcchips" id="wasteChips" role="group" aria-label="Green waste">
-          <button type="button" class="svcchip" datavalue="Use my green bin" aria-pressed="false">Use my green bin</button>
-          <button type="button" class="svcchip" datavalue="Take green waste away" aria-pressed="false">Take green waste away</button>
-          <button type="button" class="svcchip" datavalue="Leave clippings on lawn" aria-pressed="false">Leave clippings on lawn</button>
-        </div>
-      </div>
-      <div class="field">
-        <label>When do you need it? <span class="optional">(optional)</span></label>
-        <input type="hidden" id="mailTiming" name="Timing" value="">
-        <div class="svcchips" id="timingChips" role="group" aria-label="Timing">
-          <button type="button" class="svcchip" datavalue="ASAP" aria-pressed="false">ASAP</button>
-          <button type="button" class="svcchip" datavalue="This week" aria-pressed="false">This week</button>
-          <button type="button" class="svcchip" datavalue="Next week" aria-pressed="false">Next week</button>
-          <button type="button" class="svcchip" datavalue="Flexible" aria-pressed="false">Flexible</button>
-        </div>
-      </div>
+      </details>
       <div class="field">
         <label for="mailSubject">Subject</label>
-        <input id="mailSubject" name="Subject" type="text" placeholder="Lawn mowing quote for Marion">
+        <input id="mailSubject" name="Subject" type="text" enterkeyhint="next" placeholder="Lawn mowing quote for Marion">
       </div>
       <div class="field">
         <label for="mailMessage">Message</label>
@@ -332,16 +337,16 @@
       <input type="hidden" name="_captcha" value="false">
       <input type="hidden" name="_next" value="thanks.html">
       <input type="text" name="_honey" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
-      <input type="text" name="Name" placeholder="Your name" required>
-      <input type="email" name="Email" placeholder="Your email" required>
+      <input type="text" name="Name" enterkeyhint="next" placeholder="Your name" required>
+      <input type="email" name="Email" enterkeyhint="next" placeholder="Your email" required>
       <textarea name="Message" rows="3" placeholder="What do you need?" required></textarea>
       <button type="submit" class="emailsend">Send</button>
     </form>
   </div>
 
 <script src="js/script.js?v=179"></script>
-<script src="js/email.js?v=183"></script>
-<script src="js/emailwindow.js?v=176"></script>
+<script src="js/email.js?v=184"></script>
+<script src="js/emailwindow.js?v=177"></script>
 <script src="js/transitions.js?v=176"></script>
 </body>
 </html>

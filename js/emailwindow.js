@@ -43,22 +43,24 @@
       }
     }
 
+    var defaultHref = btn.getAttribute("href") || "mailto:rileyhutchins12@gmail.com?subject=Quick%20message%20from%20website";
+    var defaultLabel = btn.getAttribute("aria-label") || "Send us an email";
+
     function syncMode(){
       if (isMobile()){
         win.classList.remove("isopen");
         win.setAttribute("aria-hidden", "true");
         btn.removeAttribute("aria-expanded");
-        if (inFrame){
-          btn.setAttribute("target", "_blank");
-          btn.setAttribute("rel", "noopener noreferrer");
-        } else {
-          btn.removeAttribute("target");
-          btn.removeAttribute("rel");
-        }
+        btn.setAttribute("href", "index.html#mailForm");
+        btn.setAttribute("aria-label", "Get a quote");
+        btn.removeAttribute("target");
+        btn.removeAttribute("rel");
       } else {
         var open = win.classList.contains("isopen");
         win.setAttribute("aria-hidden", open ? "false" : "true");
         btn.setAttribute("aria-expanded", open ? "true" : "false");
+        btn.setAttribute("href", defaultHref);
+        btn.setAttribute("aria-label", defaultLabel);
         btn.removeAttribute("target");
         btn.removeAttribute("rel");
       }

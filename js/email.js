@@ -147,10 +147,21 @@
     syncGroup();
     singleChipSyncers.push(syncGroup);
   }
+  var moreOpts = document.getElementById("moreOpts");
+  var optHiddenIds = ["mailYardSize", "mailFrequency", "mailGreenWaste", "mailTiming"];
+  function syncMoreOpts(){
+    if (!moreOpts) return;
+    var hasValue = optHiddenIds.some(function(id){
+      var el = document.getElementById(id);
+      return el && el.value.trim();
+    });
+    if (hasValue) moreOpts.open = true;
+  }
   bindSingleChipGroup("sizeChips", "mailYardSize");
   bindSingleChipGroup("freqChips", "mailFrequency");
   bindSingleChipGroup("wasteChips", "mailGreenWaste");
   bindSingleChipGroup("timingChips", "mailTiming");
+  syncMoreOpts();
 
   function prefersReducedMotion(){
     return !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
@@ -503,14 +514,32 @@
       statusEl.hidden = false;
     }
 
+    function mapWithConcurrency(items, limit, fn){
+      var results = new Array(items.length);
+      var nextIdx = 0;
+      function worker(){
+        if (nextIdx >= items.length) return Promise.resolve();
+        var i = nextIdx++;
+        return Promise.resolve(fn(items[i], i)).then(function(res){
+          results[i] = res;
+          return worker();
+        });
+      }
+      var workers = [];
+      for (var w = 0; w < Math.min(limit, items.length); w += 1){
+        workers.push(worker());
+      }
+      return Promise.all(workers).then(function(){ return results; });
+    }
+
     var batchKeys = candidates.map(fileKey);
-    Promise.all(candidates.map(function(orig){
+    mapWithConcurrency(candidates, 2, function(orig){
       var key = fileKey(orig);
       return compressImage(orig).then(function(out){
         out._origKey = key;
         return out;
       });
-    })).then(function(processed){
+    }).then(function(processed){
       processed.forEach(function(f){
         if (queue.length < MAX_FILES) queue.push(f);
       });
@@ -637,6 +666,7 @@
       }
       restoreServiceChipsFromField();
       singleChipSyncers.forEach(function(fn){ fn(); });
+      syncMoreOpts();
       syncSuburbPills();
       if (queue.length || (photoFields && photoFields.children.length)) syncInput();
       renderQueue();
