@@ -21,7 +21,7 @@
     var offset = (tabRect.left - navRect.left) + nav.scrollLeft - (nav.clientWidth / 2) + (tabRect.width / 2);
     nav.scrollLeft = Math.max(0, offset);
   }
-  var GLOW_SELECTOR = ".tab,.svcchip,.areapill,.uploadbtn,.copyemailbtn,.btnprimary,.emailsend,.showplaybtn,.shownav,.emailclose,.quickemailbtn";
+  var GLOW_SELECTOR = ".tab,.svcchip,.areapill,.uploadbtn,.btnprimary,.emailsend,.showplaybtn,.shownav,.emailclose,.quickemailbtn";
   var updateButtonGlow = function(e){
     if (e.pointerType === "touch") return;
     var btn = e.target && e.target.closest ? e.target.closest(GLOW_SELECTOR) : null;

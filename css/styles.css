@@ -50,7 +50,6 @@ a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible{
 .btnprimary,
 .svcchip,
 .uploadbtn,
-.copyemailbtn,
 .areapill,
 .showplaybtn,
 .emailclose,
@@ -61,7 +60,6 @@ a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible{
 .btnprimary::before,
 .svcchip::before,
 .uploadbtn::before,
-.copyemailbtn::before,
 .areapill::before,
 .showplaybtn::before,
 .shownav::before,
@@ -75,7 +73,6 @@ a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible{
 }
 .btnprimary::before,
 .uploadbtn::before,
-.copyemailbtn::before,
 .emailsend::before{
   background:radial-gradient(190px circle at var(--mx, 50%) var(--my, 50%), rgba(62,126,86,.48) 0%, rgba(24,74,44,.28) 48%, rgba(6,26,14,0) 80%);
 }
@@ -88,7 +85,6 @@ a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible{
 .btnprimary:hover::before,
 .svcchip:hover::before,
 .uploadbtn:hover::before,
-.copyemailbtn:hover::before,
 .areapill:hover::before,
 .showplaybtn:hover::before,
 .shownav:hover::before,
@@ -100,7 +96,6 @@ a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible{
 .btnprimary,
 .svcchip,
 .uploadbtn,
-.copyemailbtn,
 .areapill,
 .showplaybtn,
 .quickemailbtn,
@@ -273,10 +268,11 @@ input:focus,textarea:focus{outline:none;border-color:var(--euc-bright);box-shado
 .moreopts summary::-webkit-details-marker{display:none}
 .moreopts summary::before{
   content:"+";font-size:1.2rem;font-weight:400;color:var(--euc-bright);
-  transition:transform .2s;display:inline-block;
+  transition:transform .2s;display:inline-block;flex:none;
 }
 .moreopts[open] summary::before{transform:rotate(45deg)}
 .moreopts summary:hover{color:var(--euc-bright)}
+.moreopts summary .optional{white-space:nowrap}
 .moreoptsbody{padding:4px 0 6px;border-top:1px solid rgba(99,192,132,.14)}
 .moreoptsbody .field{margin:14px 0 12px}
 .svcchip{
@@ -328,27 +324,6 @@ input:focus,textarea:focus{outline:none;border-color:var(--euc-bright);box-shado
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center;
 }
 .thumb.isbad{outline:2px solid var(--danger);outline-offset:1px}
-
-/* ---------- Copy email bar ---------- */
-.copyemailbar{
-  margin:16px auto 0;max-width:min(620px,100%);
-  background:var(--surface);border-radius:16px;padding:18px;text-align:center;
-}
-.copyemaillabel{font-family:var(--head);font-weight:700;font-size:.9rem;color:var(--ink);margin-bottom:10px}
-.copyemailbtn{
-  width:100%;min-height:58px;padding:12px 18px;border-radius:14px;cursor:pointer;
-  background-color:var(--surface-2);border:1.5px dashed rgba(99,192,132,.35);
-  color:var(--euc-bright);font-family:var(--head);font-weight:700;font-size:.98rem;
-  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
-}
-.copyemailbtn:hover{
-  background-color:#061A0E;color:#C9EBD2;border-color:rgba(62,126,86,.62);border-style:solid;
-  box-shadow:0 10px 24px rgba(6,28,15,.55);transform:translateY(-1px);
-}
-.copyemailaddr{word-break:break-all}
-.copyemailhint{font-family:var(--body);font-weight:500;font-size:.7rem;letter-spacing:.09em;text-transform:uppercase;color:var(--faint)}
-.copyemailbtn.copied{border-style:solid;border-color:var(--euc-bright);background:var(--euc-soft)}
-.copyemailbtn.copied .copyemailhint{color:var(--euc-bright)}
 
 /* ---------- What to expect & FAQ shared card ---------- */
 .whattoexpect,.faqsection{margin:34px 0 8px;background:var(--surface);border-radius:20px;padding:26px 20px 22px}
@@ -816,15 +791,14 @@ input:focus,textarea:focus{outline:none;border-color:var(--euc-bright);box-shado
 }
 /* ---------- Mobile & accessibility overrides ---------- */
 @media (hover:none){
-  .tab:hover,.btnprimary:hover,.btnsubmit:hover,.svcchip:hover,.uploadbtn:hover,.copyemailbtn:hover,.areapill:hover,.quickemailbtn:hover,.emailclose:hover,.emailsend:hover{transform:none}
-  .tab::before,.btnprimary::before,.svcchip::before,.uploadbtn::before,.copyemailbtn::before,.areapill::before,.showplaybtn::before,.shownav::before,.quickemailbtn::before,.emailclose::before,.emailsend::before{display:none}
+  .tab:hover,.btnprimary:hover,.btnsubmit:hover,.svcchip:hover,.uploadbtn:hover,.areapill:hover,.quickemailbtn:hover,.emailclose:hover,.emailsend:hover{transform:none}
+  .tab::before,.btnprimary::before,.svcchip::before,.uploadbtn::before,.areapill::before,.showplaybtn::before,.shownav::before,.quickemailbtn::before,.emailclose::before,.emailsend::before{display:none}
   .tab:not(.isactive):hover{color:var(--muted);background-color:rgba(255,255,255,.05);border-bottom-color:transparent;box-shadow:none}
   .svcchip:not(.isselected):hover{color:var(--muted);background-color:var(--surface-2);border-color:rgba(99,192,132,.28);box-shadow:none}
   .areapill:not(.isselected):hover{color:var(--euc-bright);background-color:rgba(99,192,132,.1);border-color:rgba(99,192,132,.25);box-shadow:none}
   .btnprimary:hover,.emailsend:not(:disabled):hover,.quickemailbtn:hover{background-color:var(--euc-bright);color:#08180E;box-shadow:none}
   .quickemailbtn:hover{box-shadow:0 4px 16px rgba(99,192,132,.4)}
   .uploadbtn:hover{border-color:rgba(99,192,132,.38);color:var(--ink);background-color:var(--surface-2);box-shadow:none}
-  .copyemailbtn:hover{background-color:var(--surface-2);color:var(--euc-bright);border-color:rgba(99,192,132,.35);border-style:dashed;box-shadow:none}
   .emailclose:hover{background-color:rgba(255,255,255,.06);color:var(--muted);border-color:rgba(255,255,255,.12)}
 }
 
@@ -857,8 +831,6 @@ input:focus,textarea:focus{outline:none;border-color:var(--euc-bright);box-shado
   .svctext{flex:1;min-width:0}
   .svc h3{font-size:.95rem;margin-bottom:3px;line-height:1.3}
   .svc p{font-size:.82rem;line-height:1.45}
-  .copyemailbar{margin:12px 0 0;padding:14px}
-  .copyemailbtn{min-height:54px}
   .quickemailbtn{width:50px;height:50px;bottom:calc(16px + env(safe-area-inset-bottom));right:16px}
   .quickemailbtn svg{width:26px;height:26px}
 }

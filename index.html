@@ -24,7 +24,7 @@
   <meta name="twitter:title" content="Souwest Lawn & Garden Service | Lawn & Garden Maintenance Adelaide">
   <meta name="twitter:description" content="Free quote for lawn and garden maintenance across Adelaide. Mowing, hedging, tree work, spraying, garden clean ups, new turf and more.">
   <meta name="twitter:image" content="https://rjpro123.github.io/Website/assets/logo.png">
-  <link rel="stylesheet" href="css/styles.css?v=187">
+  <link rel="stylesheet" href="css/styles.css?v=190">
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -126,21 +126,25 @@
         <label for="mailSuburb">Suburb <span class="optional">(optional)</span></label>
         <input id="mailSuburb" name="Suburb" type="text" autocomplete="address-level2" enterkeyhint="next" placeholder="Marion, Brighton, Glenelg...">
       </div>
-      <div class="field">
-        <label>What do you need done? <span class="optional">(tap to add)</span></label>
-        <input type="hidden" id="mailServices" name="Services" value="">
-        <div class="svcchips" id="serviceChips" role="group" aria-label="Services">
-          <button type="button" class="svcchip" dataservice="Lawn Mowing" aria-pressed="false">Lawn Mowing</button>
-          <button type="button" class="svcchip" dataservice="Hedging" aria-pressed="false">Hedging</button>
-          <button type="button" class="svcchip" dataservice="Tree Work" aria-pressed="false">Tree Work</button>
-          <button type="button" class="svcchip" dataservice="Spraying" aria-pressed="false">Spraying</button>
-          <button type="button" class="svcchip" dataservice="Garden Cleanup" aria-pressed="false">Garden Cleanup</button>
-          <button type="button" class="svcchip" dataservice="Mulching" aria-pressed="false">Mulching</button>
-          <button type="button" class="svcchip" dataservice="Turf" aria-pressed="false">Turf</button>
+      <details class="moreopts" id="serviceOpts">
+        <summary><span>What do you need done? <span class="optional">(optional)</span></span></summary>
+        <div class="moreoptsbody">
+          <div class="field">
+            <input type="hidden" id="mailServices" name="Services" value="">
+            <div class="svcchips" id="serviceChips" role="group" aria-label="Services">
+              <button type="button" class="svcchip" dataservice="Lawn Mowing" aria-pressed="false">Lawn Mowing</button>
+              <button type="button" class="svcchip" dataservice="Hedging" aria-pressed="false">Hedging</button>
+              <button type="button" class="svcchip" dataservice="Tree Work" aria-pressed="false">Tree Work</button>
+              <button type="button" class="svcchip" dataservice="Spraying" aria-pressed="false">Spraying</button>
+              <button type="button" class="svcchip" dataservice="Garden Cleanup" aria-pressed="false">Garden Cleanup</button>
+              <button type="button" class="svcchip" dataservice="Mulching" aria-pressed="false">Mulching</button>
+              <button type="button" class="svcchip" dataservice="Turf" aria-pressed="false">Turf</button>
+            </div>
+          </div>
         </div>
-      </div>
+      </details>
       <details class="moreopts" id="moreOpts">
-        <summary>Add yard &amp; timing details <span class="optional">(optional)</span></summary>
+        <summary><span>Add yard &amp; timing details <span class="optional">(optional)</span></span></summary>
         <div class="moreoptsbody">
           <div class="field">
             <label>Yard size</label>
@@ -214,14 +218,6 @@
 
   </section>
 
-  <div class="copyemailbar">
-    <p class="copyemaillabel">Prefer to email us directly?</p>
-    <button type="button" class="copyemailbtn" id="copyEmailBtn" dataemail="rileyhutchins12@gmail.com">
-      <span class="copyemailaddr">rileyhutchins12@gmail.com</span>
-      <span class="copyemailhint" aria-live="polite">Tap to copy</span>
-    </button>
-  </div>
-
   <section class="whattoexpect" aria-label="What to expect">
     <h2 class="expecttitle">What to Expect</h2>
     <ol class="expectsteps">
@@ -276,34 +272,6 @@
     <p class="areasnote">Not sure if we cover your suburb? Send us a message and we will let you know.</p>
   </section>
 
-  <section class="faqsection" aria-label="Frequently asked questions">
-    <h2 class="faqheading">Frequently Asked Questions</h2>
-    <details class="faqitem">
-      <summary>How much does lawn mowing cost?</summary>
-      <p>It depends on the size of your yard and how overgrown it is. Most standard Adelaide suburban lawns fall between $40 and $80 per visit. Send us a couple of photos and we will give you a firm quote.</p>
-    </details>
-    <details class="faqitem">
-      <summary>Do I need to be home when you come?</summary>
-      <p>No. As long as we have access to the yard and your payment details, we can do the job while you are out. Just tell us where the gate or key is.</p>
-    </details>
-    <details class="faqitem">
-      <summary>How often do I need my lawn mowed?</summary>
-      <p>During spring and summer, most Adelaide lawns need mowing every 1 to 2 weeks. In winter, every 3 to 4 weeks is usually enough. We can set up a regular schedule so you never have to think about it.</p>
-    </details>
-    <details class="faqitem">
-      <summary>Do you clean up after the job?</summary>
-      <p>Yes. We blow down driveways and paths, clear clippings, and leave the yard tidy. If you want clippings left on the lawn for mulch, just let us know.</p>
-    </details>
-    <details class="faqitem">
-      <summary>What if I am not happy with the work?</summary>
-      <p>Tell us straight away and we will come back and fix it. No fuss, no charge for the revisit.</p>
-    </details>
-    <details class="faqitem">
-      <summary>Can you handle large or overgrown yards?</summary>
-      <p>Yes. We have the right gear for big jobs and overgrown mess. Send photos and we will quote it honestly, including any extra cost for heavy cleanup.</p>
-    </details>
-  </section>
-
   <footer class="sitefooter">
     <img src="assets/logofooter.webp" alt="Souwest Lawn &amp; Garden Service" class="footermark">
     <p class="footceo">Patrick Glynn</p>
@@ -344,8 +312,8 @@
     </form>
   </div>
 
-<script src="js/script.js?v=179"></script>
-<script src="js/email.js?v=184"></script>
+<script src="js/script.js?v=180"></script>
+<script src="js/email.js?v=186"></script>
 <script src="js/emailwindow.js?v=177"></script>
 <script src="js/transitions.js?v=176"></script>
 </body>

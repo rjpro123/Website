@@ -147,9 +147,13 @@
     syncGroup();
     singleChipSyncers.push(syncGroup);
   }
+  var serviceOpts = document.getElementById("serviceOpts");
   var moreOpts = document.getElementById("moreOpts");
   var optHiddenIds = ["mailYardSize", "mailFrequency", "mailGreenWaste", "mailTiming"];
   function syncMoreOpts(){
+    if (serviceOpts && servicesInput && servicesInput.value.trim()){
+      serviceOpts.open = true;
+    }
     if (!moreOpts) return;
     var hasValue = optHiddenIds.some(function(id){
       var el = document.getElementById(id);
@@ -202,44 +206,6 @@
         if (nameInput && !nameInput.value.trim()) nameInput.focus({ preventScroll: true });
         else if (msgInput) msgInput.focus({ preventScroll: true });
       }, 350);
-    });
-  }
-
-  /* ---------------- Copy direct email button ---------------- */
-  var copyBtn = document.getElementById("copyEmailBtn");
-  if (copyBtn){
-    var copyHint = copyBtn.querySelector(".copyemailhint");
-    var copyTimer = null;
-    var fallbackCopy = function(text){
-      var ta = document.createElement("textarea");
-      ta.value = text;
-      ta.readOnly = true;
-      ta.style.position = "fixed";
-      ta.style.opacity = "0";
-      document.body.appendChild(ta);
-      ta.select();
-      try { ta.setSelectionRange(0, text.length); } catch (err) {}
-      try { document.execCommand("copy"); } catch (err) {}
-      document.body.removeChild(ta);
-    };
-    copyBtn.addEventListener("click", function(){
-      var addr = copyBtn.getAttribute("dataemail");
-      var done = function(){
-        if (copyTimer) clearTimeout(copyTimer);
-        copyBtn.classList.add("copied");
-        if (copyHint) copyHint.textContent = "Copied to clipboard!";
-        copyTimer = setTimeout(function(){
-          copyBtn.classList.remove("copied");
-          if (copyHint) copyHint.textContent = "Tap to copy";
-          copyTimer = null;
-        }, 2200);
-      };
-      if (navigator.clipboard && navigator.clipboard.writeText){
-        navigator.clipboard.writeText(addr).then(done).catch(function(){ fallbackCopy(addr); done(); });
-      } else {
-        fallbackCopy(addr);
-        done();
-      }
     });
   }
 
