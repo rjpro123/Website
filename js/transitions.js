@@ -128,18 +128,16 @@
       v.classList.add("on");
     });
 
-    if (!reduced){
-      markTimer = setTimeout(function(){
-        markTimer = null;
-        if (veil) veil.classList.add("fadeoutmark");
-      }, 350);
-    }
+    markTimer = setTimeout(function(){
+      markTimer = null;
+      if (veil) veil.classList.add("fadeoutmark");
+    }, 410);
 
     navTimer = setTimeout(function(){
       navTimer = null;
       try { sessionStorage.setItem(ENTER_KEY, "1"); } catch (err) {}
       window.location.assign(url.href);
-    }, reduced ? 170 : 460);
+    }, 520);
 
     resetTimer = setTimeout(clearVeil, 3500);
   }

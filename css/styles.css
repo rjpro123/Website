@@ -192,7 +192,7 @@ html.swentering.swentered main{
   height:3px;width:min(250px,62vw);margin-top:20px;border-radius:3px;
   background:linear-gradient(90deg,var(--euc),var(--euc-bright),var(--euc));
   transform-origin:center;transform:scaleX(0);
-  transition:transform .28s cubic-bezier(.22,1,.36,1) .04s,opacity .12s ease;
+  transition:transform .3s cubic-bezier(.22,1,.36,1) .08s,opacity .12s ease;
 }
 .pageveil.on .veilbar{transform:scaleX(1)}
 .pageveil.on.fadeoutmark .veilmark{
@@ -888,9 +888,13 @@ input:focus,textarea:focus{outline:none;border-color:var(--euc-bright);box-shado
     animation-duration:.01ms !important;animation-iteration-count:1 !important;
     transition-duration:.01ms !important;scroll-behavior:auto !important;
   }
-  .pageveil,.pageveil.fadeoutmark{transition:opacity .16s linear !important}
-  .pageveil .veilmark{transition:opacity .16s linear !important;transform:none !important}
-  .pageveil .veilbar{display:none}
+  .pageveil,.pageveil.fadeoutmark{transition:opacity .18s linear !important}
+  .pageveil .veilmark{transition:opacity .18s linear !important;transform:none !important}
+  .pageveil .veilbar{
+    display:block;transform-origin:center;
+    transition:transform .3s cubic-bezier(.22,1,.36,1) .08s,opacity .11s linear !important;
+  }
+  .pageveil.on.fadeoutmark .veilbar{opacity:0;transition:opacity .11s linear !important}
   html.swentering main,html.swentering.swentered main,
   html.swentering header,html.swentering.swentered header,
   html.swentering .maintenancebanner,html.swentering.swentered .maintenancebanner,
