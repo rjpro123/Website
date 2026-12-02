@@ -5,6 +5,7 @@
   var reduced = reduceMQ.matches;
   var navigating = false;
   var veil = null;
+  var ENTER_KEY = "swpageenter";
 
   if (reduceMQ.addEventListener){
     reduceMQ.addEventListener("change", function(e){ reduced = e.matches; });
@@ -31,6 +32,7 @@
 
   var resetTimer = null;
   var navTimer = null;
+  var enterTimer = null;
 
   function normPath(p){
     return p.replace(/\/index\.html$/i, "/").replace(/\.html$/i, "");
@@ -54,12 +56,40 @@
     return url;
   }
 
+  function clearEnter(){
+    if (enterTimer){ clearTimeout(enterTimer); enterTimer = null; }
+    document.body.classList.remove("pageentering", "pageentered");
+  }
+
   function clearVeil(){
     navigating = false;
     if (navTimer){ clearTimeout(navTimer); navTimer = null; }
     if (resetTimer){ clearTimeout(resetTimer); resetTimer = null; }
     document.body.classList.remove("leaving");
-    if (veil) veil.classList.remove("on");
+    if (veil) veil.classList.remove("on", "noanim");
+  }
+
+  function runEnter(){
+    var entering = false;
+    try {
+      entering = sessionStorage.getItem(ENTER_KEY) === "1";
+      if (entering) sessionStorage.removeItem(ENTER_KEY);
+    } catch (e) {}
+    if (!entering) return;
+
+    var v = ensureVeil();
+    v.classList.add("noanim", "on");
+    document.body.classList.add("pageentering");
+
+    requestAnimationFrame(function(){
+      requestAnimationFrame(function(){
+        v.classList.remove("noanim");
+        v.classList.remove("on");
+        document.body.classList.add("pageentered");
+      });
+    });
+
+    enterTimer = setTimeout(clearEnter, reduced ? 240 : 580);
   }
 
   function onClick(e){
@@ -87,6 +117,7 @@
 
     e.preventDefault();
     navigating = true;
+    clearEnter();
 
     var v = ensureVeil();
     if (!reduced) document.body.classList.add("leaving");
@@ -97,12 +128,14 @@
 
     navTimer = setTimeout(function(){
       navTimer = null;
+      try { sessionStorage.setItem(ENTER_KEY, "1"); } catch (err) {}
       window.location.assign(url.href);
     }, reduced ? 200 : 420);
 
     resetTimer = setTimeout(clearVeil, 3500);
   }
 
+  runEnter();
   document.addEventListener("click", onClick);
 
   window.addEventListener("pagehide", function(){
@@ -110,7 +143,8 @@
     if (resetTimer){ clearTimeout(resetTimer); resetTimer = null; }
   });
 
-  window.addEventListener("pageshow", function(){
+  window.addEventListener("pageshow", function(e){
     clearVeil();
+    if (e.persisted) clearEnter();
   });
 })();
