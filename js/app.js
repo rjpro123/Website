@@ -44,7 +44,11 @@
   var nextInputs = document.querySelectorAll('input[name="_next"]');
   if (nextInputs.length){
     var prefix = window.location.pathname.indexOf("/Website/") === 0 ? "/Website/" : "/";
-    var nextUrl = window.location.origin + prefix + "thanks.html";
+    var origin = window.location.origin;
+    if (!origin || origin === "null" || origin === "file://"){
+      origin = "http://127.0.0.1:3000";
+    }
+    var nextUrl = origin + prefix + "thanks.html";
     Array.prototype.forEach.call(nextInputs, function(el){
       el.value = nextUrl;
     });

@@ -127,6 +127,12 @@
     });
   }
 
+  function svcMatchesKey(lower, key){
+    var escaped = String(key).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    var re = new RegExp('(^|[^a-z])' + escaped, 'i');
+    return re.test(String(lower));
+  }
+
   var SERVICE_MAP = [
     { chip: "Lawn Mowing", keys: ["lawn mowing", "mowing", "edging"] },
     { chip: "Hedging", keys: ["hedg"] },
@@ -151,13 +157,13 @@
         var lower = svc.toLowerCase();
         var matchedChips = [];
         SERVICE_MAP.forEach(function(entry){
-          if (entry.keys.some(function(k){ return lower.indexOf(k) !== -1; })){
+          if (entry.keys.some(function(k){ return svcMatchesKey(lower, k); })){
             matchedChips.push(entry.chip.toLowerCase());
           }
         });
         Array.prototype.forEach.call(chipWrap.querySelectorAll(".svcchip"), function(btn){
           var label = (btn.getAttribute("dataservice") || "").toLowerCase();
-          if (label && (lower.indexOf(label) !== -1 || matchedChips.indexOf(label) !== -1)){
+          if (label && (svcMatchesKey(lower, label) || matchedChips.indexOf(label) !== -1)){
             btn.classList.add("isselected");
             btn.setAttribute("aria-pressed", "true");
           }
@@ -412,7 +418,11 @@
       }
     }
 
-    showError(extraNotice || filesOk(queue));
+    var queueErr = filesOk(queue);
+    if (extraNotice) {
+      queueErr = queueErr ? (extraNotice + " | " + queueErr) : extraNotice;
+    }
+    showError(queueErr);
   }
 
   function encodeJpeg(img, w, h, maxDim, quality){
@@ -489,8 +499,10 @@
   }
 
   function isImageFile(f){
-    if (f.type && f.type.indexOf("image/") === 0) return true;
-    return /\.(jpe?g|png|webp|gif|heic|heif|bmp|avif)$/i.test(f.name || "");
+    var t = (f.type || "").toLowerCase();
+    var typeOk = t.indexOf("image/") === 0 && t.indexOf("image/heic") !== 0 && t.indexOf("image/heif") !== 0;
+    var nameOk = /\.(jpe?g|png|webp|gif|bmp|avif)$/i.test(f.name || "");
+    return typeOk || nameOk;
   }
 
   function addFiles(incoming){

@@ -26,7 +26,8 @@ const PUBLIC_EXACT_PATHS = new Set([
   '/thanks.html',
   '/404.html',
   '/robots.txt',
-  '/sitemap.xml'
+  '/sitemap.xml',
+  '/manifest.webmanifest'
 ]);
 
 const PUBLIC_ASSET_PREFIXES = ['/assets/', '/css/', '/js/', '/gallery/'];
