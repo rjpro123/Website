@@ -836,7 +836,7 @@ input:focus,textarea:focus{outline:none;border-color:var(--euc-bright);box-shado
 }
 
 @media (max-width:639px){
-  .brandlogo{width:min(220px,64%)}
+  .brandlogo{display:block;width:min(220px,64%);height:auto;margin:0 auto}
   .siteheader{padding:16px 0 12px}
   .tagline{font-size:.86rem;margin:6px 0 12px}
   .pagehead{padding:18px 0 4px}
