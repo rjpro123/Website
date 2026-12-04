@@ -24,13 +24,9 @@ Runs on `http://localhost:3000`.
 ├── css/
 │   └── styles.css      # Site theme, layout, slideshow & responsive styles
 ├── js/
-│   ├── script.js          # Footer year, active nav, FormSubmit redirect & thanks countdown
-│   ├── email.js           # Quote chips, suburb pills & client-side photo compression/preview
-│   ├── emailwindow.js     # Quick message floating popup (desktop)
-│   ├── gallerypreload.js  # Image preloader & async decode helper
-│   ├── previewwindow.js   # Smooth crossfade photo slideshow with touch & hover controls
-│   ├── beforeafter.js     # Interactive Before & After slider with 5s smooth auto-cycling
-│   └── transitions.js     # Smooth page transition overlay
+│   ├── app.js             # Shared nav, hover glow, quick email popup, FormSubmit helpers & page transitions
+│   ├── email.js           # Quote chips, suburb pills, draft persistence & client-side photo compression
+│   └── gallery.js         # Gallery image preloader, crossfade slideshow & Before/After slider
 ├── assets/
 │   ├── logo.png           # Header wordmark & social icon
 │   ├── logofooter.webp    # Footer mark
