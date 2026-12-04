@@ -31,9 +31,9 @@
   }
 
   var resetTimer = null;
-  var markTimer = null;
   var navTimer = null;
   var enterTimer = null;
+  var prefetched = Object.create(null);
 
   function normPath(p){
     return p.replace(/\/index\.html$/i, "/").replace(/\.html$/i, "");
@@ -57,6 +57,24 @@
     return url;
   }
 
+  function prefetchUrl(url){
+    if (!url || prefetched[url.href] || isSamePage(url)) return;
+    if (navigator.connection && navigator.connection.saveData) return;
+    prefetched[url.href] = true;
+    var link = document.createElement("link");
+    link.rel = "prefetch";
+    link.href = url.href;
+    link.as = "document";
+    document.head.appendChild(link);
+  }
+
+  function onHoverOrTouch(e){
+    var anchor = e.target && e.target.closest ? e.target.closest("a") : null;
+    if (!anchor) return;
+    var url = resolveInternalUrl(anchor);
+    if (url) prefetchUrl(url);
+  }
+
   function clearEnter(){
     if (enterTimer){ clearTimeout(enterTimer); enterTimer = null; }
     document.documentElement.classList.remove("swentering", "swentered");
@@ -64,11 +82,10 @@
 
   function clearVeil(){
     navigating = false;
-    if (markTimer){ clearTimeout(markTimer); markTimer = null; }
     if (navTimer){ clearTimeout(navTimer); navTimer = null; }
     if (resetTimer){ clearTimeout(resetTimer); resetTimer = null; }
     document.body.classList.remove("leaving");
-    if (veil) veil.classList.remove("on", "fadeoutmark");
+    if (veil) veil.classList.remove("on");
   }
 
   function runEnter(){
@@ -85,12 +102,10 @@
     document.documentElement.classList.add("swentering");
 
     requestAnimationFrame(function(){
-      requestAnimationFrame(function(){
-        document.documentElement.classList.add("swentered");
-      });
+      document.documentElement.classList.add("swentered");
     });
 
-    enterTimer = setTimeout(clearEnter, reduced ? 220 : 420);
+    enterTimer = setTimeout(clearEnter, reduced ? 180 : 300);
   }
 
   function onClick(e){
@@ -119,6 +134,7 @@
     e.preventDefault();
     navigating = true;
     clearEnter();
+    prefetchUrl(url);
 
     var v = ensureVeil();
     void v.offsetWidth;
@@ -128,25 +144,22 @@
       v.classList.add("on");
     });
 
-    markTimer = setTimeout(function(){
-      markTimer = null;
-      if (veil) veil.classList.add("fadeoutmark");
-    }, 410);
-
     navTimer = setTimeout(function(){
       navTimer = null;
       try { sessionStorage.setItem(ENTER_KEY, "1"); } catch (err) {}
       window.location.assign(url.href);
-    }, 520);
+    }, 300);
 
     resetTimer = setTimeout(clearVeil, 3500);
   }
 
   runEnter();
   document.addEventListener("click", onClick);
+  document.addEventListener("pointerenter", onHoverOrTouch, true);
+  document.addEventListener("focusin", onHoverOrTouch);
+  document.addEventListener("touchstart", onHoverOrTouch, { passive: true });
 
   window.addEventListener("pagehide", function(){
-    if (markTimer){ clearTimeout(markTimer); markTimer = null; }
     if (navTimer){ clearTimeout(navTimer); navTimer = null; }
     if (resetTimer){ clearTimeout(resetTimer); resetTimer = null; }
   });

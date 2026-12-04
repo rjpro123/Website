@@ -65,7 +65,7 @@
       dots.forEach(function(dot, i){
         var active = i === pairIndex;
         dot.classList.toggle("isactive", active);
-        dot.setAttribute("aria-selected", active ? "true" : "false");
+        dot.setAttribute("aria-pressed", active ? "true" : "false");
       });
 
       if (window.galleryPreload && pairs.length > 1){
@@ -123,15 +123,25 @@
         var dot = document.createElement("button");
         dot.type = "button";
         dot.className = "beforeafterdot" + (i === 0 ? " isactive" : "");
-        dot.setAttribute("role", "tab");
         dot.setAttribute("aria-label", "View " + title);
-        dot.setAttribute("aria-selected", i === 0 ? "true" : "false");
+        dot.setAttribute("aria-pressed", i === 0 ? "true" : "false");
         dot.addEventListener("click", function(e){
           if (e.detail > 0 && dot.blur) dot.blur();
           goToPair(i, true);
         });
         dotsWrap.appendChild(dot);
         dots.push(dot);
+      });
+      dotsWrap.addEventListener("keydown", function(e){
+        if (e.key === "ArrowLeft"){
+          e.preventDefault();
+          goToPair(pairIndex - 1, true);
+          if (dots[pairIndex]) dots[pairIndex].focus();
+        } else if (e.key === "ArrowRight"){
+          e.preventDefault();
+          goToPair(pairIndex + 1, true);
+          if (dots[pairIndex]) dots[pairIndex].focus();
+        }
       });
     }
 

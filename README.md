@@ -42,7 +42,7 @@ Runs on `http://localhost:3000`.
 │   │   └── bedresetbefore.webp / bedresetafter.webp
 │   ├── brightonbed.webp
 │   ├── courtyardhedge.webp
-│   ├── IMG_20261124_122459705.webp
+│   ├── adelaidelawn.webp
 │   ├── riversidelawn.webp
 │   ├── rosebed.webp
 │   ├── stirlinghedge.webp

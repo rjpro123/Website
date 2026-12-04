@@ -12,17 +12,35 @@ const HOST = '0.0.0.0';
 
 const COMPRESSIBLE_RE = /^(?:text\/|application\/(?:javascript|json|xml)|image\/svg\+xml)/i;
 
-const BLOCKED_PATHS = new Set([
-  '/brief.md',
-  '/readme.md',
-  '/package.json',
-  '/package-lock.json',
-  '/bun.lock',
-  '/metadata.json',
-  '/server.js',
-  '/.gitignore',
-  '/gallery/readme.txt'
+const PUBLIC_EXACT_PATHS = new Set([
+  '/',
+  '/index',
+  '/index.html',
+  '/services',
+  '/services.html',
+  '/gallery',
+  '/gallery.html',
+  '/staff',
+  '/staff.html',
+  '/thanks',
+  '/thanks.html',
+  '/404.html',
+  '/robots.txt',
+  '/sitemap.xml'
 ]);
+
+const PUBLIC_ASSET_PREFIXES = ['/assets/', '/css/', '/js/', '/gallery/'];
+
+function isAllowedPublicPath(cleanPath) {
+  if (PUBLIC_EXACT_PATHS.has(cleanPath)) return true;
+  if (!PUBLIC_ASSET_PREFIXES.some((prefix) => cleanPath.startsWith(prefix))) {
+    return false;
+  }
+  if (cleanPath === '/gallery/readme.txt' || cleanPath.endsWith('.txt') || cleanPath.endsWith('.md')) {
+    return false;
+  }
+  return true;
+}
 
 app.disable('x-powered-by');
 
@@ -179,6 +197,8 @@ app.use((req, res, next) => {
 app.use((req, res, next) => {
   res.setHeader('X-Content-Type-Options', 'nosniff');
   res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+  res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
+  res.setHeader('Cross-Origin-Opener-Policy', 'same-origin-allow-popups');
   let p;
   try {
     p = path.posix.normalize(decodeURIComponent(req.path).replace(/\\/g, '/').replace(/\/{2,}/g, '/')).toLowerCase();
@@ -186,12 +206,7 @@ app.use((req, res, next) => {
     return res.status(404).sendFile(path.join(__dirname, '404.html'));
   }
   const cleanPath = p.length > 1 ? p.replace(/\/+$/, '') : p;
-  if (
-    p.includes('/.') ||
-    cleanPath === '/public' ||
-    cleanPath.startsWith('/public/') ||
-    BLOCKED_PATHS.has(cleanPath)
-  ) {
+  if (p.includes('/.') || !isAllowedPublicPath(cleanPath)) {
     return res.status(404).sendFile(path.join(__dirname, '404.html'));
   }
   next();
@@ -223,8 +238,10 @@ app.use(express.static(__dirname, {
   setHeaders: (res, filePath) => {
     if (/\.html?$/i.test(filePath)) {
       res.setHeader('Cache-Control', 'public, max-age=0, must-revalidate');
-    } else if (/\.(?:css|js|png|jpe?g|webp|svg|ico)$/i.test(filePath)) {
+    } else if (/\.(?:css|js)$/i.test(filePath)) {
       res.setHeader('Cache-Control', 'public, max-age=604800');
+    } else if (/\.(?:png|jpe?g|webp|svg|ico)$/i.test(filePath)) {
+      res.setHeader('Cache-Control', 'public, max-age=2592000');
     }
   }
 }));

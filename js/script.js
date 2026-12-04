@@ -43,9 +43,10 @@
     });
   }
 
-  // Thanks page countdown redirect
+  // Thanks page countdown redirect & draft clear
   var countdownEl = document.getElementById("countdown");
   if (countdownEl){
+    try { sessionStorage.removeItem("swquotedraft"); } catch (e) {}
     var seconds = parseInt(countdownEl.textContent, 10) || 12;
     var timer = null;
     var startCountdown = function(){
@@ -56,7 +57,9 @@
         if (seconds <= 0){
           clearInterval(timer);
           timer = null;
-          window.location.replace("gallery.html");
+          if (!document.body.classList.contains("leaving")){
+            window.location.replace("gallery.html");
+          }
         }
       }, 1000);
     };

@@ -132,83 +132,44 @@ a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible{
   transform:translateY(-2px);
 }
 
-/* ---------- Maintenance banner ---------- */
-.maintenancebanner{
-  background:linear-gradient(180deg,#0C2417 0%,#07130C 100%);
-  border-bottom:1px solid rgba(99,192,132,.30);
-  padding:12px 16px;text-align:center;
-}
-.maintenancebanner .mainttext{
-  display:block;
-  font-family:var(--head);
-  font-weight:700;
-  font-size:.86rem;
-  line-height:1.5;
-  color:#C9EBD2;
-  letter-spacing:.01em;
-}
-
 /* ---------- Page transition veil ---------- */
-html.swentering body{background:#000}
-html.swentering .maintenancebanner,
-html.swentering header,
-html.swentering main,
-html.swentering .quickemailbtn{
-  opacity:0;
-  animation:swfailsafe .25s ease 1.2s forwards;
-}
 html.swentering main{
-  transform:translate3d(0,12px,0);
+  opacity:.08;
+  transform:translate3d(0,10px,0);
   will-change:opacity,transform;
-}
-html.swentering.swentered .maintenancebanner,
-html.swentering.swentered header,
-html.swentering.swentered .quickemailbtn{
-  opacity:1;
-  animation:none;
-  transition:opacity .26s ease-out;
+  animation:swfailsafe .22s ease .45s forwards;
 }
 html.swentering.swentered main{
   opacity:1;transform:translate3d(0,0,0);
   animation:none;
-  transition:opacity .3s cubic-bezier(.22,1,.36,1),transform .36s cubic-bezier(.22,1,.36,1);
+  transition:opacity .22s cubic-bezier(.22,1,.36,1),transform .26s cubic-bezier(.22,1,.36,1);
 }
 @keyframes swfailsafe{to{opacity:1;transform:none}}
 
 .pageveil{
-  position:fixed;inset:0;z-index:9999;background:#000;
+  position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.92);
   display:flex;flex-direction:column;align-items:center;justify-content:center;
   opacity:0;visibility:hidden;pointer-events:none;
-  transition:opacity .18s ease,visibility .18s;
+  transition:opacity .12s ease,visibility .12s;
 }
 .pageveil.on{opacity:1;visibility:visible;pointer-events:auto}
 .pageveil .veilmark{
   width:min(250px,62vw);height:auto;
-  opacity:0;transform:translate3d(0,10px,0) scale(.96);
-  transition:opacity .22s ease .02s,transform .26s cubic-bezier(.22,1,.36,1) .02s;
+  opacity:0;transform:translate3d(0,8px,0) scale(.97);
+  transition:opacity .16s ease,transform .2s cubic-bezier(.22,1,.36,1);
 }
 .pageveil.on .veilmark{opacity:1;transform:none}
 .pageveil .veilbar{
   height:3px;width:min(250px,62vw);margin-top:20px;border-radius:3px;
   background:linear-gradient(90deg,var(--euc),var(--euc-bright),var(--euc));
   transform-origin:center;transform:scaleX(0);
-  transition:transform .3s cubic-bezier(.22,1,.36,1) .08s,opacity .12s ease;
+  transition:transform .24s cubic-bezier(.22,1,.36,1) .04s,opacity .1s ease;
 }
 .pageveil.on .veilbar{transform:scaleX(1)}
-.pageveil.on.fadeoutmark .veilmark{
-  opacity:0;transform:translate3d(0,-6px,0) scale(.98);
-  transition:opacity .11s ease-out,transform .12s ease-out;
-}
-.pageveil.on.fadeoutmark .veilbar{
-  opacity:0;
-  transition:opacity .11s ease-out;
-}
-body.leaving > .maintenancebanner,
-body.leaving > header,
 body.leaving > main,
 body.leaving > .quickemailbtn{
-  opacity:.4;
-  transition:opacity .18s ease;
+  opacity:.55;
+  transition:opacity .14s ease;
 }
 
 /* ---------- Shared headings & buttons ---------- */
@@ -272,7 +233,7 @@ body.leaving > .quickemailbtn{
 .mailform .btnsubmit{margin-top:4px}
 
 .field{margin-bottom:16px}
-.field>label{display:block;font-family:var(--head);font-weight:700;font-size:.9rem;margin-bottom:8px;color:var(--ink)}
+.field>label,.field>.fieldlabel{display:block;font-family:var(--head);font-weight:700;font-size:.9rem;margin-bottom:8px;color:var(--ink)}
 .optional{font-weight:500;color:var(--faint);font-family:var(--body)}
 
 /* 16px minimum prevents iOS auto-zoom on focus */
@@ -508,13 +469,13 @@ input:focus,textarea:focus{outline:none;border-color:var(--euc-bright);box-shado
 .beforeaftertoolbar{
   display:flex;align-items:center;justify-content:center;
 }
-.beforeafterdots{display:flex;align-items:center;justify-content:center;gap:12px;padding:6px 0}
+.beforeafterdots{display:flex;align-items:center;justify-content:center;gap:20px;padding:6px 0}
 .beforeafterdot{
   position:relative;width:10px;height:10px;border-radius:999px;border:none;padding:0;cursor:pointer;
   background:rgba(255,255,255,.22);-webkit-tap-highlight-color:transparent;
   transition:width .3s ease,background .3s ease;
 }
-.beforeafterdot::after{content:"";position:absolute;inset:-17px -12px}
+.beforeafterdot::after{content:"";position:absolute;inset:-17px}
 .beforeafterdot.isactive{width:26px;background:var(--euc-bright)}
 @media (max-width:639px){
   .beforeaftercard{padding:16px}
@@ -762,7 +723,7 @@ input:focus,textarea:focus{outline:none;border-color:var(--euc-bright);box-shado
 .footline{font-size:.85rem;color:var(--muted);max-width:44ch;margin-inline:auto}
 .footsub{font-size:.78rem;margin-top:4px;color:var(--faint)}
 .footlinks{display:flex;gap:26px;justify-content:center;margin:0 0 14px}
-.footlinks a{font-family:var(--head);font-weight:700;font-size:.85rem;color:var(--muted);text-decoration:none;padding:11px 6px;transition:color .2s}
+.footlinks a{font-family:var(--head);font-weight:700;font-size:.85rem;color:var(--muted);text-decoration:none;min-height:44px;display:inline-flex;align-items:center;justify-content:center;padding:8px 6px;transition:color .2s}
 .footlinks a:hover{color:var(--euc-bright)}
 .copy{font-size:.78rem;color:var(--faint);text-align:center;margin:16px 0 0}
 @media (min-width:560px){.footermark{width:240px}}
@@ -785,9 +746,9 @@ input:focus,textarea:focus{outline:none;border-color:var(--euc-bright);box-shado
 
 .emailwindow{
   position:fixed;bottom:calc(86px + env(safe-area-inset-bottom));right:20px;z-index:101;
-  width:320px;max-width:calc(100vw - 40px);
+  width:320px;max-width:calc(100vw - 40px);max-height:calc(100vh - 104px);overflow-y:auto;
   background:var(--surface);border-radius:16px;border:1px solid rgba(99,192,132,.25);
-  box-shadow:0 16px 44px rgba(0,0,0,.62);overflow:hidden;
+  box-shadow:0 16px 44px rgba(0,0,0,.62);overflow-x:hidden;
   opacity:0;visibility:hidden;pointer-events:none;
   transform:translateY(14px) scale(.94);
   transform-origin:bottom right;
@@ -888,18 +849,14 @@ input:focus,textarea:focus{outline:none;border-color:var(--euc-bright);box-shado
     animation-duration:.01ms !important;animation-iteration-count:1 !important;
     transition-duration:.01ms !important;scroll-behavior:auto !important;
   }
-  .pageveil,.pageveil.fadeoutmark{transition:opacity .18s linear !important}
-  .pageveil .veilmark{transition:opacity .18s linear !important;transform:none !important}
+  .pageveil{transition:opacity .12s linear !important}
+  .pageveil .veilmark{transition:opacity .16s linear !important;transform:none !important}
   .pageveil .veilbar{
     display:block;transform-origin:center;
-    transition:transform .3s cubic-bezier(.22,1,.36,1) .08s,opacity .11s linear !important;
+    transition:transform .24s cubic-bezier(.22,1,.36,1) .04s,opacity .1s linear !important;
   }
-  .pageveil.on.fadeoutmark .veilbar{opacity:0;transition:opacity .11s linear !important}
   html.swentering main,html.swentering.swentered main,
-  html.swentering header,html.swentering.swentered header,
-  html.swentering .maintenancebanner,html.swentering.swentered .maintenancebanner,
-  html.swentering .quickemailbtn,html.swentering.swentered .quickemailbtn,
-  body.leaving > .maintenancebanner,body.leaving > header,body.leaving > main,body.leaving > .quickemailbtn{
+  body.leaving > main,body.leaving > .quickemailbtn{
     transform:none !important;transition:opacity .18s linear !important;
   }
   .showslide{transition:opacity .85s ease !important}

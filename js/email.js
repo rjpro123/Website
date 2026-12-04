@@ -8,11 +8,67 @@
   var COMPRESS_MIN_BYTES = 120 * 1024;
   var TARGET_PHOTO_BYTES = 280 * 1024;
 
+  var DRAFT_KEY = "swquotedraft";
+
   /* ---------------- Service prefill from URL or chips ---------------- */
   var subjectInput = document.getElementById("mailSubject");
   var servicesInput = document.getElementById("mailServices");
   var chipWrap = document.getElementById("serviceChips");
   var lastAutoSubject = "";
+
+  function readDraft(){
+    try {
+      var raw = sessionStorage.getItem(DRAFT_KEY);
+      return raw ? JSON.parse(raw) : null;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function saveDraft(){
+    var f = document.getElementById("mailForm");
+    if (!f) return;
+    try {
+      var data = {
+        name: (document.getElementById("mailName") || {}).value || "",
+        email: (document.getElementById("mailEmail") || {}).value || "",
+        phone: (document.getElementById("mailPhone") || {}).value || "",
+        suburb: (document.getElementById("mailSuburb") || {}).value || "",
+        services: servicesInput ? servicesInput.value : "",
+        size: (document.getElementById("mailYardSize") || {}).value || "",
+        freq: (document.getElementById("mailFrequency") || {}).value || "",
+        waste: (document.getElementById("mailGreenWaste") || {}).value || "",
+        timing: (document.getElementById("mailTiming") || {}).value || "",
+        subject: subjectInput ? subjectInput.value : "",
+        message: (document.getElementById("mailMessage") || {}).value || ""
+      };
+      sessionStorage.setItem(DRAFT_KEY, JSON.stringify(data));
+    } catch (e) {}
+  }
+
+  function applyDraft(){
+    var draft = readDraft();
+    if (!draft) return;
+    var map = [
+      ["mailName", draft.name],
+      ["mailEmail", draft.email],
+      ["mailPhone", draft.phone],
+      ["mailSuburb", draft.suburb],
+      ["mailYardSize", draft.size],
+      ["mailFrequency", draft.freq],
+      ["mailGreenWaste", draft.waste],
+      ["mailTiming", draft.timing],
+      ["mailMessage", draft.message]
+    ];
+    map.forEach(function(pair){
+      var el = document.getElementById(pair[0]);
+      if (el && !el.value && pair[1]) el.value = pair[1];
+    });
+    if (!hasServiceQuery){
+      if (servicesInput && !servicesInput.value && draft.services) servicesInput.value = draft.services;
+      if (subjectInput && !subjectInput.value && draft.subject) subjectInput.value = draft.subject;
+    }
+  }
 
   function syncServicesField(){
     if (!chipWrap) return [];
@@ -67,6 +123,7 @@
       var selected = btn.classList.toggle("isselected");
       btn.setAttribute("aria-pressed", selected ? "true" : "false");
       updateSubjectFromChips();
+      saveDraft();
     });
   }
 
@@ -111,6 +168,7 @@
     }
   } catch (e) {}
 
+  applyDraft();
   if (!hasServiceQuery) restoreServiceChipsFromField();
 
   /* ---------------- Yard size, frequency & green waste single-select chips ---------------- */
@@ -143,6 +201,7 @@
         btn.setAttribute("aria-pressed", "true");
         hidden.value = btn.getAttribute("datavalue") || btn.textContent.trim();
       }
+      saveDraft();
     });
     syncGroup();
     singleChipSyncers.push(syncGroup);
@@ -198,6 +257,7 @@
       var suburb = pill.getAttribute("datasuburb") || pill.textContent.trim();
       suburbInput.value = suburb;
       syncSuburbPills();
+      saveDraft();
 
       if (mailFormEl && mailFormEl.scrollIntoView){
         mailFormEl.scrollIntoView({ behavior: prefersReducedMotion() ? "auto" : "smooth", block: "start" });
@@ -559,8 +619,11 @@
     });
   }
 
-  /* ---------------- Validate & lock submit button ---------------- */
+  /* ---------------- Draft save, Reply-To sync & submit lock ---------------- */
   if (form){
+    form.addEventListener("input", saveDraft);
+    form.addEventListener("change", saveDraft);
+
     form.addEventListener("submit", function(e){
       if (nameInput) nameInput.value = nameInput.value.trim();
       if (msgInput) msgInput.value = msgInput.value.trim();
@@ -594,6 +657,17 @@
         }
         return;
       }
+      if (emailInput && emailInput.value){
+        var replyInput = form.querySelector('input[name="_replyto"]');
+        if (!replyInput){
+          replyInput = document.createElement("input");
+          replyInput.type = "hidden";
+          replyInput.name = "_replyto";
+          form.appendChild(replyInput);
+        }
+        replyInput.value = emailInput.value;
+      }
+      saveDraft();
       if (sendNoticeTimer){
         clearTimeout(sendNoticeTimer);
         sendNoticeTimer = null;
@@ -621,7 +695,7 @@
       }
     });
 
-    window.addEventListener("pageshow", function(){
+    window.addEventListener("pageshow", function(e){
       if (sendNoticeTimer){
         clearTimeout(sendNoticeTimer);
         sendNoticeTimer = null;
@@ -630,12 +704,14 @@
         submitBtn.disabled = false;
         submitBtn.textContent = "Send Message";
       }
-      restoreServiceChipsFromField();
-      singleChipSyncers.forEach(function(fn){ fn(); });
-      syncMoreOpts();
-      syncSuburbPills();
-      if (queue.length || (photoFields && photoFields.children.length)) syncInput();
-      renderQueue();
+      if (e && e.persisted){
+        restoreServiceChipsFromField();
+        singleChipSyncers.forEach(function(fn){ fn(); });
+        syncMoreOpts();
+        syncSuburbPills();
+        if (queue.length || (photoFields && photoFields.children.length)) syncInput();
+        renderQueue();
+      }
     });
   }
 })();

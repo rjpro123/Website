@@ -12,8 +12,6 @@
     var ua = navigator.userAgent || "";
     var isMobileUA = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(ua) ||
       (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
-    var inFrame = false;
-    try { inFrame = window.self !== window.top; } catch (err) { inFrame = true; }
 
     function isMobile(){
       if (isMobileUA) return true;
@@ -61,8 +59,8 @@
         btn.setAttribute("aria-expanded", open ? "true" : "false");
         btn.setAttribute("href", defaultHref);
         btn.setAttribute("aria-label", defaultLabel);
-        btn.removeAttribute("target");
-        btn.removeAttribute("rel");
+        btn.setAttribute("target", "_blank");
+        btn.setAttribute("rel", "noopener noreferrer");
       }
     }
 
@@ -84,6 +82,17 @@
           e.preventDefault();
           if (quickForm.reportValidity) quickForm.reportValidity();
           return;
+        }
+        var emailEl = quickForm.querySelector('input[type="email"]');
+        if (emailEl && emailEl.value){
+          var replyEl = quickForm.querySelector('input[name="_replyto"]');
+          if (!replyEl){
+            replyEl = document.createElement("input");
+            replyEl.type = "hidden";
+            replyEl.name = "_replyto";
+            quickForm.appendChild(replyEl);
+          }
+          replyEl.value = emailEl.value;
         }
         quickSubmit.disabled = true;
         quickSubmit.textContent = "Sending...";

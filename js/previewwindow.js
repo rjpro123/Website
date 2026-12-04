@@ -68,10 +68,10 @@
       sub: "Adelaide, SA"
     },
     {
-      src: "gallery/IMG_20261124_122459705.webp",
-      thumb: "gallery/IMG_20261124_122459705.webp",
-      alt: "Recent lawn mowing and garden care work in Adelaide",
-      title: "Recent job",
+      src: "gallery/adelaidelawn.webp",
+      thumb: "gallery/adelaidelawn.webp",
+      alt: "Mowed front lawn, trimmed hedges and swept unit driveway in Adelaide",
+      title: "Driveway lawn & hedges",
       sub: "Adelaide, SA"
     },
     {
@@ -114,9 +114,8 @@
         var thumbBtn = document.createElement("button");
         thumbBtn.type = "button";
         thumbBtn.className = "showthumb";
-        thumbBtn.setAttribute("role", "tab");
         thumbBtn.setAttribute("aria-label", "View " + item.title);
-        thumbBtn.setAttribute("aria-selected", i === 0 ? "true" : "false");
+        thumbBtn.setAttribute("aria-pressed", i === 0 ? "true" : "false");
 
         var tImg = document.createElement("img");
         tImg.src = item.thumb;
@@ -173,7 +172,7 @@
     thumbs.forEach(function(btn, i){
       var active = i === index;
       btn.classList.toggle("isactive", active);
-      btn.setAttribute("aria-selected", active ? "true" : "false");
+      btn.setAttribute("aria-pressed", active ? "true" : "false");
     });
 
     var activeThumb = thumbs[index];
