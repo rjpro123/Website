@@ -63,7 +63,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible{
 .areapill::before,
 .showplaybtn::before,
 .shownav::before,
-.quickemailbtn::before,
+
 .emailclose::before,
 .emailsend::before{
   content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:-1;
@@ -77,7 +77,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible{
   background:radial-gradient(190px circle at var(--mx, 50%) var(--my, 50%), rgba(62,126,86,.48) 0%, rgba(24,74,44,.28) 48%, rgba(6,26,14,0) 80%);
 }
 .shownav::before,
-.quickemailbtn::before,
+
 .emailclose::before{
   background:radial-gradient(72px circle at var(--mx, 50%) var(--my, 50%), rgba(62,126,86,.52) 0%, rgba(24,74,44,.3) 48%, rgba(6,26,14,0) 80%);
 }
@@ -88,7 +88,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible{
 .areapill:hover::before,
 .showplaybtn:hover::before,
 .shownav:hover::before,
-.quickemailbtn:hover::before,
+
 .emailclose:hover::before,
 .emailsend:not(:disabled):hover::before{opacity:1}
 
@@ -98,7 +98,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible{
 .uploadbtn,
 .areapill,
 .showplaybtn,
-.quickemailbtn,
+
 .emailclose,
 .emailsend{
   transition:transform .42s cubic-bezier(.22,1,.36,1), background-color .45s cubic-bezier(.22,1,.36,1), border-color .45s cubic-bezier(.22,1,.36,1), box-shadow .45s cubic-bezier(.22,1,.36,1), color .38s cubic-bezier(.22,1,.36,1), opacity .2s;
@@ -167,7 +167,7 @@ html.swentering.swentered main{
 }
 .pageveil.on .veilbar{transform:scaleX(1)}
 body.leaving > main,
-body.leaving > .quickemailbtn{
+body.leaving > main{
   opacity:.55;
   transition:opacity .14s ease;
 }
@@ -745,22 +745,14 @@ input:focus,textarea:focus{outline:none;border-color:var(--euc-bright);box-shado
 @media (min-width:560px){.footermark{width:240px}}
 
 /* ---------- Floating quick email button & desktop popup ---------- */
-.quickemailbtn{
-  position:fixed;bottom:calc(20px + env(safe-area-inset-bottom));right:20px;z-index:100;overflow:hidden;
+
   width:56px;height:56px;border-radius:50%;
   background-color:var(--euc-bright);color:#08180E;
   display:grid;place-items:center;box-shadow:0 4px 16px rgba(99,192,132,.4);
   text-decoration:none;border:none;cursor:pointer;
 }
-.quickemailbtn svg{width:30px;height:30px;pointer-events:none}
-.quickemailbtn:hover{
-  transform:scale(1.08);background-color:#061A0E;color:#C9EBD2;
-  box-shadow:inset 0 0 0 1px rgba(62,126,86,.55), 0 8px 24px rgba(6,28,15,.65);
-}
-.quickemailbtn:active{transform:scale(.92);transition-duration:.15s}
-.quickemailbtn[aria-expanded="true"]{transform:scale(1.05);box-shadow:0 8px 24px rgba(99,192,132,.55)}
 
-.emailwindow{
+
   position:fixed;bottom:calc(86px + env(safe-area-inset-bottom));right:20px;z-index:101;
   width:320px;max-width:calc(100vw - 40px);max-height:calc(100vh - 104px);overflow-y:auto;
   background:var(--surface);border-radius:16px;border:1px solid rgba(99,192,132,.25);
@@ -804,21 +796,41 @@ input:focus,textarea:focus{outline:none;border-color:var(--euc-bright);box-shado
   background-color:#061A0E;color:#C9EBD2;
   box-shadow:inset 0 0 0 1px rgba(62,126,86,.5), 0 8px 20px rgba(6,28,15,.6);
 }
+/* ---------- Trust strip ---------- */
+.truststrip{
+  background:var(--surface);
+  border-bottom:1px solid rgba(99,192,132,.25);
+  padding:10px 20px;
+  font-size:.82rem;
+  color:var(--muted);
+  display:flex;
+  align-items:center;
+  gap:12px;
+  flex-wrap:wrap;
+}
+.truststrip a{
+  color:var(--euc-bright);
+  text-decoration:none;
+  font-weight:700;
+}
+.truststrip a:hover{
+  text-decoration:underline;
+}
 /* ---------- Mobile & accessibility overrides ---------- */
 @media (hover:none){
-  .tab:hover,.btnprimary:hover,.btnsubmit:hover,.svcchip:hover,.uploadbtn:hover,.areapill:hover,.quickemailbtn:hover,.emailclose:hover,.emailsend:hover{transform:none}
-  .tab::before,.btnprimary::before,.svcchip::before,.uploadbtn::before,.areapill::before,.showplaybtn::before,.shownav::before,.quickemailbtn::before,.emailclose::before,.emailsend::before{display:none}
+  .tab:hover,.btnprimary:hover,.btnsubmit:hover,.svcchip:hover,.uploadbtn:hover,.areapill:hover,.emailclose:hover,.emailsend:hover{transform:none}
+  .tab::before,.btnprimary::before,.svcchip::before,.uploadbtn::before,.areapill::before,.showplaybtn::before,.shownav::before,.emailclose::before,.emailsend::before{display:none}
   .tab:not(.isactive):hover{color:var(--muted);background-color:rgba(255,255,255,.05);border-bottom-color:transparent;box-shadow:none}
   .svcchip:not(.isselected):hover{color:var(--muted);background-color:var(--surface-2);border-color:rgba(99,192,132,.28);box-shadow:none}
   .areapill:not(.isselected):hover{color:var(--euc-bright);background-color:rgba(99,192,132,.1);border-color:rgba(99,192,132,.25);box-shadow:none}
-  .btnprimary:hover,.emailsend:not(:disabled):hover,.quickemailbtn:hover{background-color:var(--euc-bright);color:#08180E;box-shadow:none}
-  .quickemailbtn:hover{box-shadow:0 4px 16px rgba(99,192,132,.4)}
+  .btnprimary:hover,.emailsend:not(:disabled):hover{background-color:var(--euc-bright);color:#08180E;box-shadow:none}
+
   .uploadbtn:hover{border-color:rgba(99,192,132,.38);color:var(--ink);background-color:var(--surface-2);box-shadow:none}
   .emailclose:hover{background-color:rgba(255,255,255,.06);color:var(--muted);border-color:rgba(255,255,255,.12)}
 }
 
 @media (max-width:640px), (hover:none) and (pointer:coarse){
-  .emailwindow,.emailwindow.isopen,.quotepage .quickemailbtn{display:none}
+
   .svcchip,.areapill{min-height:44px;padding:10px 14px;display:inline-flex;align-items:center}
   .pagesub em a{display:inline-flex;align-items:center;min-height:44px;padding:4px 2px}
 }
@@ -846,8 +858,8 @@ input:focus,textarea:focus{outline:none;border-color:var(--euc-bright);box-shado
   .svctext{flex:1;min-width:0}
   .svc h3{font-size:.95rem;margin-bottom:3px;line-height:1.3}
   .svc p{font-size:.82rem;line-height:1.45}
-  .quickemailbtn{width:50px;height:50px;bottom:calc(16px + env(safe-area-inset-bottom));right:16px}
-  .quickemailbtn svg{width:26px;height:26px}
+
+  
 }
 
 @media (max-width:420px){
@@ -872,7 +884,7 @@ input:focus,textarea:focus{outline:none;border-color:var(--euc-bright);box-shado
     transition:transform .24s cubic-bezier(.22,1,.36,1) .04s,opacity .1s linear !important;
   }
   html.swentering main,html.swentering.swentered main,
-  body.leaving > main,body.leaving > .quickemailbtn{
+  body.leaving > main{
     transform:none !important;transition:opacity .18s linear !important;
   }
   .showslide{transition:opacity .85s ease !important}
