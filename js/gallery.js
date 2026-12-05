@@ -143,6 +143,8 @@
   var GALLERY_PHOTOS = [
     {
       src: "gallery/rosebed.webp",
+      srcSet: "gallery/rosebed.webp 640w, gallery/rosebed.webp 1200w",
+      sizes: "100vw",
       thumb: "gallery/rosebed.webp",
       alt: "Mulched rose garden bed, trimmed front lawn and swept paved driveway in Adelaide",
       title: "Rose bed & driveway tidy",
@@ -150,6 +152,8 @@
     },
     {
       src: "gallery/brightonbed.webp",
+      srcSet: "gallery/brightonbed.webp 640w, gallery/brightonbed.webp 1200w",
+      sizes: "100vw",
       thumb: "gallery/brightonbed.webp",
       alt: "Garden bed refresh in Brighton, SA",
       title: "Garden bed refresh",
@@ -157,6 +161,8 @@
     },
     {
       src: "gallery/stirlinghedge.webp",
+      srcSet: "gallery/stirlinghedge.webp 640w, gallery/stirlinghedge.webp 1200w",
+      sizes: "100vw",
       thumb: "gallery/stirlinghedge.webp",
       alt: "Hedge and prune in Stirling, SA",
       title: "Hedge & prune",
@@ -164,6 +170,8 @@
     },
     {
       src: "gallery/villahedge.webp",
+      srcSet: "gallery/villahedge.webp 640w, gallery/villahedge.webp 1200w",
+      sizes: "100vw",
       thumb: "gallery/villahedge.webp",
       alt: "Boxed front hedge and edged lawn at a sandstone villa in Adelaide",
       title: "Hedge & lawn edge",
@@ -171,6 +179,8 @@
     },
     {
       src: "gallery/courtyardhedge.webp",
+      srcSet: "gallery/courtyardhedge.webp 640w, gallery/courtyardhedge.webp 1200w",
+      sizes: "100vw",
       thumb: "gallery/courtyardhedge.webp",
       alt: "Mowed courtyard lawn, trimmed boundary hedges and potted citrus in Adelaide",
       title: "Hedge trim & mow",
@@ -178,6 +188,8 @@
     },
     {
       src: "gallery/adelaidelawn.webp",
+      srcSet: "gallery/adelaidelawn.webp 640w, gallery/adelaidelawn.webp 1200w",
+      sizes: "100vw",
       thumb: "gallery/adelaidelawn.webp",
       alt: "Mowed front lawn, trimmed hedges and swept unit driveway in Adelaide",
       title: "Driveway lawn & hedges",
@@ -185,6 +197,8 @@
     },
     {
       src: "gallery/riversidelawn.webp",
+      srcSet: "gallery/riversidelawn.webp 640w, gallery/riversidelawn.webp 1200w",
+      sizes: "100vw",
       thumb: "gallery/riversidelawn.webp",
       alt: "Freshly mowed waterfront lawn sloping to the river with mulched palm bed",
       title: "Waterfront lawn mow",
@@ -209,6 +223,8 @@
       img.decoding = "async";
       img.draggable = false;
       img.src = item.src;
+      img.srcSet = item.srcSet;
+      img.sizes = item.sizes || "100vw";
       img.alt = item.alt;
       if (i === 0){
         if ("fetchPriority" in img) img.fetchPriority = "high";
@@ -228,6 +244,8 @@
 
         var tImg = document.createElement("img");
         tImg.src = item.thumb;
+        tImg.srcSet = item.srcSet;
+        tImg.sizes = item.sizes || "100vw";
         tImg.alt = "";
         tImg.loading = i <= 1 ? "eager" : "lazy";
         tImg.decoding = "async";
