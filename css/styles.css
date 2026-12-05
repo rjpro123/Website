@@ -824,7 +824,9 @@ input:focus,textarea:focus{outline:none;border-color:var(--euc-bright);box-shado
   .navtabs{
     gap:6px;flex-wrap:nowrap;justify-content:flex-start;overflow-x:auto;
     -ms-overflow-style:none;scrollbar-width:none;margin:0 0 8px;padding:0 2px;-webkit-overflow-scrolling:touch;
+    scroll-snap-type:x mandatory;scroll-padding:0 2px;
   }
+  .navtabs .tab{flex:none;scroll-snap-align:start;scroll-margin:0}
   .navtabs .tab:first-child,.footlinks a:first-child{margin-left:auto}
   .navtabs .tab:last-child,.footlinks a:last-child{margin-right:auto}
   .navtabs::-webkit-scrollbar,.footlinks::-webkit-scrollbar{display:none}
@@ -840,6 +842,10 @@ input:focus,textarea:focus{outline:none;border-color:var(--euc-bright);box-shado
   .svc p{font-size:.82rem;line-height:1.45}
 
   
+  .beforeafterdot{width:14px;height:14px}
+  .beforeafterdot::after{inset:-22px}
+  .beforeafterdot.isactive{width:32px}
+
 }
 
 @media (max-width:420px){
