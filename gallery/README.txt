@@ -12,5 +12,4 @@ Then add an entry to GALLERY_PHOTOS in js/previewwindow.js:
     sub: "Suburb, SA"
   }
 
-Before and after comparison pairs belong in gallery/beforeandafterphotos/ and are added as .beforeafterpair blocks in gallery.html.
 Best results: 4:3 ratio, around 1200px wide, compressed WebP under 400KB.

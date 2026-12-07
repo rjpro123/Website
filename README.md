@@ -1,6 +1,6 @@
 # Souwest Lawn & Garden Service
 
-Website for Souwest Lawn & Garden Service (Adelaide, SA) featuring a quote enquiry form with automatic photo compression and preview thumbnails, services breakdown, gallery slideshow, interactive before & after comparison slider, team page, and quick message popup.
+Website for Souwest Lawn & Garden Service (Adelaide, SA) featuring a quote enquiry form with automatic photo compression and preview thumbnails, services breakdown, gallery slideshow, team page, and quick message popup.
 
 ## Local Development
 
@@ -17,7 +17,7 @@ Runs on `http://localhost:3000`.
 .
 ├── index.html          # Quote request page with option chips & photo upload
 ├── services.html       # Services & FAQ page
-├── gallery.html        # Photo slideshow & before & after comparison
+├── gallery.html        # Photo slideshow
 ├── staff.html          # Team profiles
 ├── thanks.html         # Submission confirmation page
 ├── 404.html            # Custom 404 page
@@ -26,16 +26,12 @@ Runs on `http://localhost:3000`.
 ├── js/
 │   ├── app.js             # Shared nav, hover glow, quick email popup, FormSubmit helpers & page transitions
 │   ├── email.js           # Quote chips, suburb pills, draft persistence & client-side photo compression
-│   └── gallery.js         # Gallery image preloader, crossfade slideshow & Before/After slider
+│   └── gallery.js         # Gallery image preloader, crossfade slideshow
 ├── assets/
 │   ├── logo.png           # Header wordmark & social icon
 │   ├── logofooter.webp    # Footer mark
 │   └── riley.webp         # Team photo
 ├── gallery/
-│   ├── beforeandafterphotos/
-│   │   ├── lawnresetbefore.webp / lawnresetafter.webp
-│   │   ├── hedgeresetbefore.webp / hedgeresetafter.webp
-│   │   └── bedresetbefore.webp / bedresetafter.webp
 │   ├── brightonbed.webp
 │   ├── courtyardhedge.webp
 │   ├── adelaidelawn.webp

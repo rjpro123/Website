@@ -12,7 +12,7 @@
 3. **Email address:** souwestgardening@gmail.com (single form, no address shown on page).
 4. **Theme:** black background with green text. No yellow/ochre.
 5. **Fonts:** Plus Jakarta Sans (headings) + Inter (body), loaded non-blocking.
-7. **Uploaded photos -> always convert to WebP:** Any photo uploaded by the owner (gallery, before & after pairs, team, or assets) MUST be converted to optimized WebP (`.webp`, lowercase filename without hyphens, EXIF orientation baked in via `-auto-orient`, metadata stripped via `-strip`, resized within `1200x1600>`, `-define webp:method=6 -quality 82`) before placing in `gallery/` or `assets/`. Never reference raw uploads directly from `public/assets/aistudio/`. Keep `assets/logo.png` as PNG for favicon and OpenGraph compatibility.
+7. **Uploaded photos -> always convert to WebP:** Any photo uploaded by the owner (gallery, team, or assets) MUST be converted to optimized WebP (`.webp`, lowercase filename without hyphens, EXIF orientation baked in via `-auto-orient`, metadata stripped via `-strip`, resized within `1200x1600>`, `-define webp:method=6 -quality 82`) before placing in `gallery/` or `assets/`. Never reference raw uploads directly from `public/assets/aistudio/`. Keep `assets/logo.png` as PNG for favicon and OpenGraph compatibility.
 
 ## Business scope (important - keep on-spec)
 Souwest Lawn & Garden Service does **soft landscaping and garden maintenance only**.
