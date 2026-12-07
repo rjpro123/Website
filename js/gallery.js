@@ -203,6 +203,60 @@
       alt: "Freshly mowed waterfront lawn sloping to the river with mulched palm bed",
       title: "Waterfront lawn mow",
       sub: "Adelaide, SA"
+    },
+    {
+      src: "gallery/photo1.webp",
+      srcSet: "gallery/photo1.webp 640w, gallery/photo1.webp 1200w",
+      sizes: "100vw",
+      thumb: "gallery/photo1.webp",
+      alt: "Yard photo 1 from a recent lawn and garden job",
+      title: "Job 1",
+      sub: "Adelaide, SA"
+    },
+    {
+      src: "gallery/photo2.webp",
+      srcSet: "gallery/photo2.webp 640w, gallery/photo2.webp 1200w",
+      sizes: "100vw",
+      thumb: "gallery/photo2.webp",
+      alt: "Yard photo 2 from a recent lawn and garden job",
+      title: "Job 2",
+      sub: "Adelaide, SA"
+    },
+    {
+      src: "gallery/photo3.webp",
+      srcSet: "gallery/photo3.webp 640w, gallery/photo3.webp 1200w",
+      sizes: "100vw",
+      thumb: "gallery/photo3.webp",
+      alt: "Yard photo 3 from a recent lawn and garden job",
+      title: "Job 3",
+      sub: "Adelaide, SA"
+    },
+    {
+      src: "gallery/photo4.webp",
+      srcSet: "gallery/photo4.webp 640w, gallery/photo4.webp 1200w",
+      sizes: "100vw",
+      thumb: "gallery/photo4.webp",
+      alt: "Yard photo 4 from a recent lawn and garden job",
+      title: "Job 4",
+      sub: "Adelaide, SA"
+    },
+    {
+      src: "gallery/photo5.webp",
+      srcSet: "gallery/photo5.webp 640w, gallery/photo5.webp 1200w",
+      sizes: "100vw",
+      thumb: "gallery/photo5.webp",
+      alt: "Yard photo 5 from a recent lawn and garden job",
+      title: "Job 5",
+      sub: "Adelaide, SA"
+    },
+    {
+      src: "gallery/photo6.webp",
+      srcSet: "gallery/photo6.webp 640w, gallery/photo6.webp 1200w",
+      sizes: "100vw",
+      thumb: "gallery/photo6.webp",
+      alt: "Yard photo 6 from a recent lawn and garden job",
+      title: "Job 6",
+      sub: "Adelaide, SA"
     }
   ];
 
