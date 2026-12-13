@@ -435,6 +435,9 @@ input:focus,textarea:focus{outline:none;border-color:var(--euc-bright);box-shado
   backface-visibility:hidden;
 }
 .showslide.isactive .showimg{transform:scale(1.05) translateZ(0)}
+/* Portrait photos: show the whole frame instead of cropping top and bottom */
+.showimg.fitcontain{object-fit:contain;background:#050505}
+.showslide.isactive .showimg.fitcontain{transform:translateZ(0)}
 
 .showoverlaytop,
 .showoverlaybottom,

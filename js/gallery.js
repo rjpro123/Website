@@ -143,117 +143,125 @@
   var GALLERY_PHOTOS = [
     {
       src: "gallery/rosebed.webp",
-      srcSet: "gallery/rosebed.webp 640w, gallery/rosebed.webp 1200w",
-      sizes: "100vw",
-      thumb: "gallery/rosebed.webp",
+      srcSet: "gallery/rosebed640.webp 640w, gallery/rosebed.webp 1200w",
+      sizes: "(min-width: 1240px) 1240px, 100vw",
+      thumb: "gallery/rosebed320.webp",
+      fit: "contain",
       alt: "Mulched rose garden bed, trimmed front lawn and swept paved driveway in Adelaide",
       title: "Rose bed & driveway tidy",
       sub: "Adelaide, SA"
     },
     {
       src: "gallery/brightonbed.webp",
-      srcSet: "gallery/brightonbed.webp 640w, gallery/brightonbed.webp 1200w",
-      sizes: "100vw",
-      thumb: "gallery/brightonbed.webp",
+      srcSet: "gallery/brightonbed640.webp 640w, gallery/brightonbed.webp 1200w",
+      sizes: "(min-width: 1240px) 1240px, 100vw",
+      thumb: "gallery/brightonbed320.webp",
       alt: "Garden bed refresh in Brighton, SA",
       title: "Garden bed refresh",
       sub: "Brighton, SA"
     },
     {
       src: "gallery/stirlinghedge.webp",
-      srcSet: "gallery/stirlinghedge.webp 640w, gallery/stirlinghedge.webp 1200w",
-      sizes: "100vw",
-      thumb: "gallery/stirlinghedge.webp",
+      srcSet: "gallery/stirlinghedge640.webp 640w, gallery/stirlinghedge.webp 1200w",
+      sizes: "(min-width: 1240px) 1240px, 100vw",
+      thumb: "gallery/stirlinghedge320.webp",
       alt: "Hedge and prune in Stirling, SA",
       title: "Hedge & prune",
       sub: "Stirling, SA"
     },
     {
       src: "gallery/villahedge.webp",
-      srcSet: "gallery/villahedge.webp 640w, gallery/villahedge.webp 1200w",
-      sizes: "100vw",
-      thumb: "gallery/villahedge.webp",
+      srcSet: "gallery/villahedge640.webp 640w, gallery/villahedge.webp 1200w",
+      sizes: "(min-width: 1240px) 1240px, 100vw",
+      thumb: "gallery/villahedge320.webp",
       alt: "Boxed front hedge and edged lawn at a sandstone villa in Adelaide",
       title: "Hedge & lawn edge",
       sub: "Adelaide, SA"
     },
     {
       src: "gallery/courtyardhedge.webp",
-      srcSet: "gallery/courtyardhedge.webp 640w, gallery/courtyardhedge.webp 1200w",
-      sizes: "100vw",
-      thumb: "gallery/courtyardhedge.webp",
+      srcSet: "gallery/courtyardhedge640.webp 640w, gallery/courtyardhedge.webp 1200w",
+      sizes: "(min-width: 1240px) 1240px, 100vw",
+      thumb: "gallery/courtyardhedge320.webp",
       alt: "Mowed courtyard lawn, trimmed boundary hedges and potted citrus in Adelaide",
       title: "Hedge trim & mow",
       sub: "Adelaide, SA"
     },
     {
       src: "gallery/adelaidelawn.webp",
-      srcSet: "gallery/adelaidelawn.webp 640w, gallery/adelaidelawn.webp 1200w",
-      sizes: "100vw",
-      thumb: "gallery/adelaidelawn.webp",
+      srcSet: "gallery/adelaidelawn640.webp 640w, gallery/adelaidelawn.webp 1200w",
+      sizes: "(min-width: 1240px) 1240px, 100vw",
+      thumb: "gallery/adelaidelawn320.webp",
       alt: "Mowed front lawn, trimmed hedges and swept unit driveway in Adelaide",
       title: "Driveway lawn & hedges",
       sub: "Adelaide, SA"
     },
     {
       src: "gallery/riversidelawn.webp",
-      srcSet: "gallery/riversidelawn.webp 640w, gallery/riversidelawn.webp 1200w",
-      sizes: "100vw",
-      thumb: "gallery/riversidelawn.webp",
+      srcSet: "gallery/riversidelawn640.webp 640w, gallery/riversidelawn.webp 1200w",
+      sizes: "(min-width: 1240px) 1240px, 100vw",
+      thumb: "gallery/riversidelawn320.webp",
+      fit: "contain",
       alt: "Freshly mowed waterfront lawn sloping to the river with mulched palm bed",
       title: "Waterfront lawn mow",
       sub: "Adelaide, SA"
     },
     {
       src: "gallery/photo1.webp",
-      srcSet: "gallery/photo1.webp 640w, gallery/photo1.webp 1200w",
-      sizes: "100vw",
-      thumb: "gallery/photo1.webp",
+      srcSet: "gallery/photo1640.webp 640w, gallery/photo1.webp 901w",
+      sizes: "(min-width: 1240px) 1240px, 100vw",
+      thumb: "gallery/photo1320.webp",
+      fit: "contain",
       alt: "Yard photo 1 from a recent lawn and garden job",
       title: "Job 1",
       sub: "Adelaide, SA"
     },
     {
       src: "gallery/photo2.webp",
-      srcSet: "gallery/photo2.webp 640w, gallery/photo2.webp 1200w",
-      sizes: "100vw",
-      thumb: "gallery/photo2.webp",
+      srcSet: "gallery/photo2640.webp 640w, gallery/photo2.webp 901w",
+      sizes: "(min-width: 1240px) 1240px, 100vw",
+      thumb: "gallery/photo2320.webp",
+      fit: "contain",
       alt: "Yard photo 2 from a recent lawn and garden job",
       title: "Job 2",
       sub: "Adelaide, SA"
     },
     {
       src: "gallery/photo3.webp",
-      srcSet: "gallery/photo3.webp 640w, gallery/photo3.webp 1200w",
-      sizes: "100vw",
-      thumb: "gallery/photo3.webp",
+      srcSet: "gallery/photo3640.webp 640w, gallery/photo3.webp 901w",
+      sizes: "(min-width: 1240px) 1240px, 100vw",
+      thumb: "gallery/photo3320.webp",
+      fit: "contain",
       alt: "Yard photo 3 from a recent lawn and garden job",
       title: "Job 3",
       sub: "Adelaide, SA"
     },
     {
       src: "gallery/photo4.webp",
-      srcSet: "gallery/photo4.webp 640w, gallery/photo4.webp 1200w",
-      sizes: "100vw",
-      thumb: "gallery/photo4.webp",
+      srcSet: "gallery/photo4640.webp 640w, gallery/photo4.webp 901w",
+      sizes: "(min-width: 1240px) 1240px, 100vw",
+      thumb: "gallery/photo4320.webp",
+      fit: "contain",
       alt: "Yard photo 4 from a recent lawn and garden job",
       title: "Job 4",
       sub: "Adelaide, SA"
     },
     {
       src: "gallery/photo5.webp",
-      srcSet: "gallery/photo5.webp 640w, gallery/photo5.webp 1200w",
-      sizes: "100vw",
-      thumb: "gallery/photo5.webp",
+      srcSet: "gallery/photo5640.webp 640w, gallery/photo5.webp 901w",
+      sizes: "(min-width: 1240px) 1240px, 100vw",
+      thumb: "gallery/photo5320.webp",
+      fit: "contain",
       alt: "Yard photo 5 from a recent lawn and garden job",
       title: "Job 5",
       sub: "Adelaide, SA"
     },
     {
       src: "gallery/photo6.webp",
-      srcSet: "gallery/photo6.webp 640w, gallery/photo6.webp 1200w",
-      sizes: "100vw",
-      thumb: "gallery/photo6.webp",
+      srcSet: "gallery/photo6640.webp 640w, gallery/photo6.webp 901w",
+      sizes: "(min-width: 1240px) 1240px, 100vw",
+      thumb: "gallery/photo6320.webp",
+      fit: "contain",
       alt: "Yard photo 6 from a recent lawn and garden job",
       title: "Job 6",
       sub: "Adelaide, SA"
@@ -273,11 +281,12 @@
 
       var img = document.createElement("img");
       img.className = "showimg";
+      if (item.fit === "contain") img.classList.add("fitcontain");
       img.loading = i <= 1 ? "eager" : "lazy";
       img.decoding = "async";
       img.draggable = false;
       img.src = item.src;
-      img.srcSet = item.srcSet;
+      img.setAttribute("srcset", item.srcSet);
       img.sizes = item.sizes || "100vw";
       img.alt = item.alt;
       if (i === 0){
@@ -298,8 +307,6 @@
 
         var tImg = document.createElement("img");
         tImg.src = item.thumb;
-        tImg.srcSet = item.srcSet;
-        tImg.sizes = item.sizes || "100vw";
         tImg.alt = "";
         tImg.loading = i <= 1 ? "eager" : "lazy";
         tImg.decoding = "async";
