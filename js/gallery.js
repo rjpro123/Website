@@ -212,8 +212,8 @@
       sizes: "(min-width: 1240px) 1240px, 100vw",
       thumb: "gallery/photo1320.webp",
       fit: "contain",
-      alt: "Yard photo 1 from a recent lawn and garden job",
-      title: "Job 1",
+      alt: "Recent lawn and garden maintenance work in Adelaide (photo 1)",
+      title: "Recent lawn & garden work",
       sub: "Adelaide, SA"
     },
     {
@@ -222,8 +222,8 @@
       sizes: "(min-width: 1240px) 1240px, 100vw",
       thumb: "gallery/photo2320.webp",
       fit: "contain",
-      alt: "Yard photo 2 from a recent lawn and garden job",
-      title: "Job 2",
+      alt: "Recent lawn and garden maintenance work in Adelaide (photo 2)",
+      title: "Recent lawn & garden work",
       sub: "Adelaide, SA"
     },
     {
@@ -232,8 +232,8 @@
       sizes: "(min-width: 1240px) 1240px, 100vw",
       thumb: "gallery/photo3320.webp",
       fit: "contain",
-      alt: "Yard photo 3 from a recent lawn and garden job",
-      title: "Job 3",
+      alt: "Recent lawn and garden maintenance work in Adelaide (photo 3)",
+      title: "Recent lawn & garden work",
       sub: "Adelaide, SA"
     },
     {
@@ -242,8 +242,8 @@
       sizes: "(min-width: 1240px) 1240px, 100vw",
       thumb: "gallery/photo4320.webp",
       fit: "contain",
-      alt: "Yard photo 4 from a recent lawn and garden job",
-      title: "Job 4",
+      alt: "Recent lawn and garden maintenance work in Adelaide (photo 4)",
+      title: "Recent lawn & garden work",
       sub: "Adelaide, SA"
     },
     {
@@ -252,8 +252,8 @@
       sizes: "(min-width: 1240px) 1240px, 100vw",
       thumb: "gallery/photo5320.webp",
       fit: "contain",
-      alt: "Yard photo 5 from a recent lawn and garden job",
-      title: "Job 5",
+      alt: "Recent lawn and garden maintenance work in Adelaide (photo 5)",
+      title: "Recent lawn & garden work",
       sub: "Adelaide, SA"
     },
     {
@@ -262,8 +262,8 @@
       sizes: "(min-width: 1240px) 1240px, 100vw",
       thumb: "gallery/photo6320.webp",
       fit: "contain",
-      alt: "Yard photo 6 from a recent lawn and garden job",
-      title: "Job 6",
+      alt: "Recent lawn and garden maintenance work in Adelaide (photo 6)",
+      title: "Recent lawn & garden work",
       sub: "Adelaide, SA"
     }
   ];
