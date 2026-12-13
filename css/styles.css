@@ -51,9 +51,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible{
 .svcchip,
 .uploadbtn,
 .areapill,
-.showplaybtn,
-.emailclose,
-.emailsend{
+.showplaybtn{
   position:relative;overflow:hidden;z-index:0;
 }
 .tab::before,
@@ -62,23 +60,17 @@ a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible{
 .uploadbtn::before,
 .areapill::before,
 .showplaybtn::before,
-.shownav::before,
-
-.emailclose::before,
-.emailsend::before{
+.shownav::before{
   content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:-1;
   opacity:0;
   background:radial-gradient(110px circle at var(--mx, 50%) var(--my, 50%), rgba(62,126,86,.48) 0%, rgba(24,74,44,.28) 46%, rgba(6,26,14,0) 78%);
   transition:opacity .42s cubic-bezier(.22,1,.36,1);
 }
 .btnprimary::before,
-.uploadbtn::before,
-.emailsend::before{
+.uploadbtn::before{
   background:radial-gradient(190px circle at var(--mx, 50%) var(--my, 50%), rgba(62,126,86,.48) 0%, rgba(24,74,44,.28) 48%, rgba(6,26,14,0) 80%);
 }
-.shownav::before,
-
-.emailclose::before{
+.shownav::before{
   background:radial-gradient(72px circle at var(--mx, 50%) var(--my, 50%), rgba(62,126,86,.52) 0%, rgba(24,74,44,.3) 48%, rgba(6,26,14,0) 80%);
 }
 .tab:hover::before,
@@ -87,20 +79,14 @@ a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible{
 .uploadbtn:hover::before,
 .areapill:hover::before,
 .showplaybtn:hover::before,
-.shownav:hover::before,
-
-.emailclose:hover::before,
-.emailsend:not(:disabled):hover::before{opacity:1}
+.shownav:hover::before{opacity:1}
 
 .tab,
 .btnprimary,
 .svcchip,
 .uploadbtn,
 .areapill,
-.showplaybtn,
-
-.emailclose,
-.emailsend{
+.showplaybtn{
   transition:transform .42s cubic-bezier(.22,1,.36,1), background-color .45s cubic-bezier(.22,1,.36,1), border-color .45s cubic-bezier(.22,1,.36,1), box-shadow .45s cubic-bezier(.22,1,.36,1), color .38s cubic-bezier(.22,1,.36,1), opacity .2s;
 }
 .tab.isactive::before,
@@ -221,7 +207,7 @@ body.leaving > main{
   transform:skewX(-18deg);transition:left .6s ease;pointer-events:none;
 }
 .btnsubmit:not(:disabled):hover::after{left:130%}
-.btnsubmit:disabled,.emailsend:disabled{opacity:.65;cursor:wait;transform:none}
+.btnsubmit:disabled{opacity:.65;cursor:wait;transform:none}
 
 .heroactions{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
 .heroactions .btnprimary,.heroactions .btnsubmit{width:auto;padding:14px 30px}
@@ -248,7 +234,7 @@ textarea{min-height:110px;resize:vertical}
 input::placeholder,textarea::placeholder{color:#7B9B84}
 input:focus,textarea:focus{outline:none;border-color:var(--euc-bright);box-shadow:0 0 0 3px var(--euc-glow)}
 
-.hp,input.hp,.emailform input.hp{position:absolute;left:-9999px;width:1px;min-height:0;height:1px;padding:0;border:0;opacity:0;pointer-events:none}
+.hp,input.hp{position:absolute;left:-9999px;width:1px;min-height:0;height:1px;padding:0;border:0;opacity:0;pointer-events:none}
 .err{display:none;font-size:.82rem;font-weight:600;color:var(--danger);margin-top:6px}
 .err.show{display:block}
 
@@ -646,69 +632,16 @@ input:focus,textarea:focus{outline:none;border-color:var(--euc-bright);box-shado
 .copy{font-size:.78rem;color:var(--faint);text-align:center;margin:16px 0 0}
 @media (min-width:560px){.footermark{width:240px}}
 
-/* ---------- Floating quick email button & desktop popup ---------- */
-
-  width:56px;height:56px;border-radius:50%;
-  background-color:var(--euc-bright);color:#08180E;
-  display:grid;place-items:center;box-shadow:0 4px 16px rgba(99,192,132,.4);
-  text-decoration:none;border:none;cursor:pointer;
-}
-
-
-  position:fixed;bottom:calc(86px + env(safe-area-inset-bottom));right:20px;z-index:101;
-  width:320px;max-width:calc(100vw - 40px);max-height:calc(100vh - 104px);overflow-y:auto;
-  background:var(--surface);border-radius:16px;border:1px solid rgba(99,192,132,.25);
-  box-shadow:0 16px 44px rgba(0,0,0,.62);overflow-x:hidden;
-  opacity:0;visibility:hidden;pointer-events:none;
-  transform:translateY(14px) scale(.94);
-  transform-origin:bottom right;
-  will-change:opacity,transform;
-  transition:opacity .38s cubic-bezier(.22,1,.36,1),transform .42s cubic-bezier(.22,1,.36,1),visibility 0s linear .42s;
-}
-.emailwindow.isopen{
-  opacity:1;visibility:visible;pointer-events:auto;
-  transform:translateY(0) scale(1);
-  transition:opacity .38s cubic-bezier(.22,1,.36,1),transform .42s cubic-bezier(.22,1,.36,1),visibility 0s linear 0s;
-}
-.emailtop{
-  display:flex;align-items:center;justify-content:space-between;
-  padding:12px 16px;background:rgba(99,192,132,.08);border-bottom:1px solid rgba(99,192,132,.15);
-}
-.emailtitle{font-family:var(--head);font-weight:700;font-size:.9rem;color:#D6F5DC}
-.emailclose{
-  width:32px;height:32px;border-radius:50%;cursor:pointer;
-  background-color:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);
-  color:var(--muted);font-size:1.2rem;line-height:1;display:grid;place-items:center;
-}
-.emailclose:hover{background-color:#061A0E;color:#C9EBD2;border-color:rgba(62,126,86,.58)}
-.emailform{padding:14px 16px 16px;display:flex;flex-direction:column;gap:10px}
-.emailform input,.emailform textarea{
-  width:100%;min-height:44px;padding:10px 12px;
-  background:var(--surface-2);border:1px solid rgba(255,255,255,.1);
-  border-radius:10px;color:var(--ink);font-family:var(--body);font-size:16px;transition:border-color .2s;
-}
-.emailform input:focus,.emailform textarea:focus{outline:none;border-color:var(--euc-bright)}
-.emailform textarea{min-height:84px}
-.emailsend{
-  width:100%;min-height:44px;padding:11px;border-radius:10px;cursor:pointer;
-  background-color:var(--euc-bright);color:#08180E;
-  font-family:var(--head);font-weight:700;font-size:.92rem;border:none;
-}
-.emailsend:not(:disabled):hover{
-  background-color:#061A0E;color:#C9EBD2;
-  box-shadow:inset 0 0 0 1px rgba(62,126,86,.5), 0 8px 20px rgba(6,28,15,.6);
-}
 /* ---------- Mobile & accessibility overrides ---------- */
 @media (hover:none){
-  .tab:hover,.btnprimary:hover,.btnsubmit:hover,.svcchip:hover,.uploadbtn:hover,.areapill:hover,.emailclose:hover,.emailsend:hover{transform:none}
-  .tab::before,.btnprimary::before,.svcchip::before,.uploadbtn::before,.areapill::before,.showplaybtn::before,.shownav::before,.emailclose::before,.emailsend::before{display:none}
+  .tab:hover,.btnprimary:hover,.btnsubmit:hover,.svcchip:hover,.uploadbtn:hover,.areapill:hover{transform:none}
+  .tab::before,.btnprimary::before,.svcchip::before,.uploadbtn::before,.areapill::before,.showplaybtn::before,.shownav::before{display:none}
   .tab:not(.isactive):hover{color:var(--muted);background-color:rgba(255,255,255,.05);border-bottom-color:transparent;box-shadow:none}
   .svcchip:not(.isselected):hover{color:var(--muted);background-color:var(--surface-2);border-color:rgba(99,192,132,.28);box-shadow:none}
   .areapill:not(.isselected):hover{color:var(--euc-bright);background-color:rgba(99,192,132,.1);border-color:rgba(99,192,132,.25);box-shadow:none}
-  .btnprimary:hover,.emailsend:not(:disabled):hover{background-color:var(--euc-bright);color:#08180E;box-shadow:none}
+  .btnprimary:hover{background-color:var(--euc-bright);color:#08180E;box-shadow:none}
 
   .uploadbtn:hover{border-color:rgba(99,192,132,.38);color:var(--ink);background-color:var(--surface-2);box-shadow:none}
-  .emailclose:hover{background-color:rgba(255,255,255,.06);color:var(--muted);border-color:rgba(255,255,255,.12)}
 }
 
 @media (max-width:640px), (hover:none) and (pointer:coarse){
@@ -772,7 +705,6 @@ input:focus,textarea:focus{outline:none;border-color:var(--euc-bright);box-shado
   }
   .showslide{transition:opacity .85s ease !important}
   .showslide.isprev{transition:opacity .3s ease .8s !important}
-  .emailwindow,.emailwindow.isopen{transition:opacity .2s linear !important;transform:none !important}
   .showoverlaytop,.showoverlaybottom{transition:opacity .45s ease !important;transform:none !important}
   .showprogress{display:none}
   .shownav{transition:opacity .45s ease !important;transform:translateY(-50%) !important}

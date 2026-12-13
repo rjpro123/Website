@@ -387,7 +387,7 @@
 
   function startAuto(){
     stopAuto();
-    if (manualPaused || document.hidden || photos.length < 2) return;
+    if ((window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) || manualPaused || document.hidden || photos.length < 2) return;
     resetProgress(true);
     autoTimer = setInterval(function(){
       if (!dragging){

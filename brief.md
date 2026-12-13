@@ -9,7 +9,7 @@
 2. **Business scope:** soft landscaping and garden maintenance ONLY (lawns, gardens,
    beds, trees). No hard landscaping, no structural work.
 6. **Tone:** plain and local. Write like a gardener, not a brochure. No jargon, no em dashes.
-3. **Email address:** souwestgardening@gmail.com (single form, no address shown on page).
+3. **Email address:** rileyhutchins12@gmail.com (single form, no address shown on page).
 4. **Theme:** black background with green text. No yellow/ochre.
 5. **Fonts:** Plus Jakarta Sans (headings) + Inter (body), loaded non-blocking.
 7. **Uploaded photos -> always convert to WebP:** Any photo uploaded by the owner (gallery, team, or assets) MUST be converted to optimized WebP (`.webp`, lowercase filename without hyphens, EXIF orientation baked in via `-auto-orient`, metadata stripped via `-strip`, resized within `1200x1600>`, `-define webp:method=6 -quality 82`) before placing in `gallery/` or `assets/`. Never reference raw uploads directly from `public/assets/aistudio/`. Keep `assets/logo.png` as PNG for favicon and OpenGraph compatibility.
@@ -73,4 +73,4 @@ Contact name, email, phone, subject, message and photo upload (up to 5 images), 
 - Files/Logo_00000 (1).png - original upload (black background)
 
 ## Delivery
-- Quotes are emailed to souwestgardening@gmail.com (FormSubmit form post with photo attachments, plus the "Open email directly" fallback link)
+- Quotes are emailed to rileyhutchins12@gmail.com (FormSubmit form post with photo attachments, plus the "Open email directly" fallback link)
