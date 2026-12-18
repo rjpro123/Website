@@ -117,6 +117,7 @@ app.use((req, res, next) => {
       return;
     }
     res.removeHeader('Content-Length');
+    res.removeHeader('Accept-Ranges');
     res.setHeader('Content-Encoding', encoding);
     appendVary('Accept-Encoding');
     compressor = encoding === 'br'
@@ -213,17 +214,24 @@ app.use((req, res, next) => {
   next();
 });
 
-// Normalize trailing slashes on page routes and preserve query strings
+// Normalize trailing slashes and casing on page routes and preserve query strings
 app.use((req, res, next) => {
   if (req.method !== 'GET' && req.method !== 'HEAD') return next();
   const qIdx = req.url.indexOf('?');
   const qs = qIdx !== -1 ? req.url.slice(qIdx) : '';
   const lp = req.path.toLowerCase();
-  if (lp === '/index' || lp === '/index/') {
+  if (lp === '/index' || lp === '/index/' || lp === '/index.html/') {
     return res.redirect(301, '/' + qs);
   }
-  if (lp === '/gallery/' || lp === '/services/' || lp === '/staff/' || lp === '/thanks/') {
-    return res.redirect(301, lp.slice(0, -1) + qs);
+  if (
+    lp === '/gallery/' || lp === '/services/' || lp === '/staff/' || lp === '/thanks/' ||
+    lp === '/gallery.html/' || lp === '/services.html/' || lp === '/staff.html/' || lp === '/thanks.html/'
+  ) {
+    return res.redirect(301, lp.replace(/\.html\/$/, '').replace(/\/$/, '') + qs);
+  }
+  const cleanLp = lp.length > 1 ? lp.replace(/\/+$/, '') : lp;
+  if (req.path !== lp && PUBLIC_EXACT_PATHS.has(cleanLp)) {
+    return res.redirect(301, cleanLp + qs);
   }
   next();
 });
@@ -241,8 +249,10 @@ app.use(express.static(__dirname, {
       res.setHeader('Cache-Control', 'public, max-age=0, must-revalidate');
     } else if (/\.(?:css|js)$/i.test(filePath)) {
       res.setHeader('Cache-Control', 'public, max-age=604800');
-    } else if (/\.(?:png|jpe?g|webp|svg|ico)$/i.test(filePath)) {
+    } else if (/\.(?:png|jpe?g|webp|svg|ico|woff2)$/i.test(filePath)) {
       res.setHeader('Cache-Control', 'public, max-age=2592000');
+    } else if (/\.webmanifest$/i.test(filePath)) {
+      res.setHeader('Cache-Control', 'public, max-age=86400');
     }
   }
 }));

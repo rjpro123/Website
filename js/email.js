@@ -292,6 +292,8 @@
   var inFlightKeys = {};
   var processing = false;
   var sendNoticeTimer = null;
+  var submitResetTimer = null;
+  var submitResetTimer = null;
 
   function showError(msgText){
     if (!errEl) return;
@@ -586,10 +588,10 @@
       activeBatches = Math.max(0, activeBatches - 1);
       processing = activeBatches > 0;
       syncInput();
-      var notice = "";
-      if (rejectedType > 0) notice = "Only image files were added (non image files skipped).";
-      else if (skipped > 0) notice = "You can attach up to " + MAX_FILES + " photos. Extra photos were skipped.";
-      renderQueue(notice);
+      var notices = [];
+      if (rejectedType > 0) notices.push("Only image files were added (non image files skipped).");
+      if (skipped > 0) notices.push("You can attach up to " + MAX_FILES + " photos. Extra photos were skipped.");
+      renderQueue(notices.join(" "));
     }).catch(function(){
       batchKeys.forEach(function(k){ delete inFlightKeys[k]; });
       pendingFiles = Math.max(0, pendingFiles - candidates.length);
@@ -606,8 +608,15 @@
         input.value = "";
         addFiles(picked);
       } else {
-        queue = picked;
-        renderQueue();
+        var validPicked = picked.filter(isImageFile).slice(0, MAX_FILES);
+        queue = validPicked;
+        if (validPicked.length !== picked.length){
+          input.value = "";
+          queue = [];
+          renderQueue("Please select up to " + MAX_FILES + " image files (JPG, PNG or WEBP).");
+        } else {
+          renderQueue();
+        }
       }
     });
   }
@@ -660,6 +669,10 @@
         var sub = suburbInput && suburbInput.value.trim();
         subjectInput.value = sub ? ("Quote enquiry for " + sub) : "Website quote enquiry";
       }
+      var hiddenSubject = form.querySelector('input[name="_subject"]');
+      if (hiddenSubject && subjectInput && subjectInput.value.trim()){
+        hiddenSubject.value = subjectInput.value.trim() + " | Souwest Lawn & Garden";
+      }
       var problem = filesOk(queue);
       if (problem){
         e.preventDefault();
@@ -684,6 +697,10 @@
         clearTimeout(sendNoticeTimer);
         sendNoticeTimer = null;
       }
+      if (submitResetTimer){
+        clearTimeout(submitResetTimer);
+        submitResetTimer = null;
+      }
       if (submitBtn){
         submitBtn.disabled = true;
         if (queue.length){
@@ -697,6 +714,15 @@
         } else {
           submitBtn.textContent = "Sending...";
         }
+        submitResetTimer = setTimeout(function(){
+          submitResetTimer = null;
+          if (sendNoticeTimer){
+            clearTimeout(sendNoticeTimer);
+            sendNoticeTimer = null;
+          }
+          submitBtn.disabled = false;
+          submitBtn.textContent = "Send Message";
+        }, 30000);
       }
     });
 
@@ -705,12 +731,20 @@
         clearTimeout(sendNoticeTimer);
         sendNoticeTimer = null;
       }
+      if (submitResetTimer){
+        clearTimeout(submitResetTimer);
+        submitResetTimer = null;
+      }
     });
 
     window.addEventListener("pageshow", function(e){
       if (sendNoticeTimer){
         clearTimeout(sendNoticeTimer);
         sendNoticeTimer = null;
+      }
+      if (submitResetTimer){
+        clearTimeout(submitResetTimer);
+        submitResetTimer = null;
       }
       if (submitBtn){
         submitBtn.disabled = false;

@@ -152,7 +152,6 @@ html.swentering.swentered main{
   transition:transform .24s cubic-bezier(.22,1,.36,1) .04s,opacity .1s ease;
 }
 .pageveil.on .veilbar{transform:scaleX(1)}
-body.leaving > main,
 body.leaving > main{
   opacity:.55;
   transition:opacity .14s ease;
@@ -528,7 +527,7 @@ input:focus,textarea:focus{outline:none;border-color:var(--euc-bright);box-shado
   .showexpandbtn:hover svg{color:#C9EBD2}
   .showslide.isactive .showimg{cursor:zoom-in}
 }
-@media (max-width:640px){
+@media (max-width:639px){
   .showexpandbtn{min-height:44px;padding:8px 12px}
   .showexpandbtn span{display:none}
 }

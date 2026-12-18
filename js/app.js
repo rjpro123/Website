@@ -40,17 +40,22 @@
   document.addEventListener("pointerover", updateButtonGlow);
   document.addEventListener("pointermove", updateButtonGlow);
 
-  // Ensure FormSubmit _next redirects back to the current origin's thanks.html
+  // Ensure FormSubmit _next and _url match the current origin
   var nextInputs = document.querySelectorAll('input[name="_next"]');
-  if (nextInputs.length){
+  var urlInputs = document.querySelectorAll('input[name="_url"]');
+  if (nextInputs.length || urlInputs.length){
     var prefix = window.location.pathname.indexOf("/Website/") === 0 ? "/Website/" : "/";
     var origin = window.location.origin;
     if (!origin || origin === "null" || origin === "file://"){
       origin = "http://127.0.0.1:3000";
     }
     var nextUrl = origin + prefix + "thanks.html";
+    var pageUrl = origin + prefix;
     Array.prototype.forEach.call(nextInputs, function(el){
       el.value = nextUrl;
+    });
+    Array.prototype.forEach.call(urlInputs, function(el){
+      el.value = pageUrl;
     });
   }
 
@@ -153,7 +158,6 @@
     var link = document.createElement("link");
     link.rel = "prefetch";
     link.href = url.href;
-    link.as = "document";
     document.head.appendChild(link);
   }
 
@@ -227,7 +231,7 @@
 
     var v = ensureVeil();
     void v.offsetWidth;
-    if (!reduced) document.body.classList.add("leaving");
+    document.body.classList.add("leaving");
 
     requestAnimationFrame(function(){
       v.classList.add("on");
@@ -237,7 +241,7 @@
       navTimer = null;
       try { sessionStorage.setItem(ENTER_KEY, "1"); } catch (err) {}
       window.location.assign(url.href);
-    }, 300);
+    }, reduced ? 40 : 300);
 
     resetTimer = setTimeout(clearVeil, 3500);
   }

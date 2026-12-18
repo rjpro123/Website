@@ -98,7 +98,10 @@
     stageImgs.forEach(trackImageReadiness);
   }
 
-  window.galleryPreload = { preloadBatch: preloadBatch };
+  window.galleryPreload = {
+    preloadBatch: preloadBatch,
+    init: initPreload
+  };
 
   if (document.readyState === "loading"){
     document.addEventListener("DOMContentLoaded", initPreload);
@@ -156,7 +159,7 @@
   var GALLERY_PHOTOS = [
     {
       src: "gallery/rosebed.webp",
-      srcSet: "gallery/rosebed640.webp 640w, gallery/rosebed.webp 1200w",
+      srcSet: "gallery/rosebed640.webp 482w, gallery/rosebed.webp 1200w",
       sizes: "(min-width: 1240px) 1240px, 100vw",
       thumb: "gallery/rosebed320.webp",
       fit: "contain",
@@ -211,7 +214,7 @@
     },
     {
       src: "gallery/riversidelawn.webp",
-      srcSet: "gallery/riversidelawn640.webp 640w, gallery/riversidelawn.webp 1200w",
+      srcSet: "gallery/riversidelawn640.webp 480w, gallery/riversidelawn.webp 1200w",
       sizes: "(min-width: 1240px) 1240px, 100vw",
       thumb: "gallery/riversidelawn320.webp",
       fit: "contain",
@@ -221,7 +224,7 @@
     },
     {
       src: "gallery/photo1.webp",
-      srcSet: "gallery/photo1640.webp 640w, gallery/photo1.webp 901w",
+      srcSet: "gallery/photo1640.webp 481w, gallery/photo1.webp 901w",
       sizes: "(min-width: 1240px) 1240px, 100vw",
       thumb: "gallery/photo1320.webp",
       fit: "contain",
@@ -231,7 +234,7 @@
     },
     {
       src: "gallery/photo2.webp",
-      srcSet: "gallery/photo2640.webp 640w, gallery/photo2.webp 901w",
+      srcSet: "gallery/photo2640.webp 481w, gallery/photo2.webp 901w",
       sizes: "(min-width: 1240px) 1240px, 100vw",
       thumb: "gallery/photo2320.webp",
       fit: "contain",
@@ -241,7 +244,7 @@
     },
     {
       src: "gallery/photo3.webp",
-      srcSet: "gallery/photo3640.webp 640w, gallery/photo3.webp 901w",
+      srcSet: "gallery/photo3640.webp 481w, gallery/photo3.webp 901w",
       sizes: "(min-width: 1240px) 1240px, 100vw",
       thumb: "gallery/photo3320.webp",
       fit: "contain",
@@ -251,7 +254,7 @@
     },
     {
       src: "gallery/photo4.webp",
-      srcSet: "gallery/photo4640.webp 640w, gallery/photo4.webp 901w",
+      srcSet: "gallery/photo4640.webp 481w, gallery/photo4.webp 901w",
       sizes: "(min-width: 1240px) 1240px, 100vw",
       thumb: "gallery/photo4320.webp",
       fit: "contain",
@@ -261,7 +264,7 @@
     },
     {
       src: "gallery/photo5.webp",
-      srcSet: "gallery/photo5640.webp 640w, gallery/photo5.webp 901w",
+      srcSet: "gallery/photo5640.webp 481w, gallery/photo5.webp 901w",
       sizes: "(min-width: 1240px) 1240px, 100vw",
       thumb: "gallery/photo5320.webp",
       fit: "contain",
@@ -271,7 +274,7 @@
     },
     {
       src: "gallery/photo6.webp",
-      srcSet: "gallery/photo6640.webp 640w, gallery/photo6.webp 901w",
+      srcSet: "gallery/photo6640.webp 481w, gallery/photo6.webp 901w",
       sizes: "(min-width: 1240px) 1240px, 100vw",
       thumb: "gallery/photo6320.webp",
       fit: "contain",
@@ -335,6 +338,9 @@
         thumbs.push(thumbBtn);
       }
     });
+    if (window.galleryPreload && typeof window.galleryPreload.init === "function"){
+      window.galleryPreload.init();
+    }
   }
 
   function resetProgress(animate){
@@ -440,6 +446,10 @@
     if (!lb || !lbImg) return;
     var item = photos[lbIndex];
     if (!item) return;
+    lbImg.removeAttribute("srcset");
+    lbImg.removeAttribute("src");
+    lbImg.sizes = "(min-width: 1280px) 1200px, 94vw";
+    if (item.srcSet) lbImg.setAttribute("srcset", item.srcSet);
     lbImg.src = item.src;
     lbImg.alt = item.alt || "";
     if (lbCaption){
@@ -452,6 +462,11 @@
       lbCaption.appendChild(span);
     }
     if (lbCount) lbCount.textContent = (lbIndex + 1) + " of " + photos.length;
+    if (window.galleryPreload && photos.length > 1){
+      var nextItem = photos[(lbIndex + 1) % photos.length];
+      var prevItem = photos[(lbIndex - 1 + photos.length) % photos.length];
+      window.galleryPreload.preloadBatch([nextItem.src, prevItem.src]);
+    }
   }
 
   function openLightbox(i){
@@ -541,8 +556,16 @@
       if (!focusables.length) return;
       var first = focusables[0];
       var last = focusables[focusables.length - 1];
-      if (e.shiftKey && document.activeElement === first){ e.preventDefault(); last.focus(); }
-      else if (!e.shiftKey && document.activeElement === last){ e.preventDefault(); first.focus(); }
+      if (focusables.indexOf(document.activeElement) === -1){
+        e.preventDefault();
+        (e.shiftKey ? last : first).focus();
+      } else if (e.shiftKey && document.activeElement === first){
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && document.activeElement === last){
+        e.preventDefault();
+        first.focus();
+      }
     }
   });
 
