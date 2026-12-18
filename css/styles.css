@@ -236,6 +236,7 @@ input:focus,textarea:focus{outline:none;border-color:var(--euc-bright);box-shado
 .hp,input.hp{position:absolute;left:-9999px;width:1px;min-height:0;height:1px;padding:0;border:0;opacity:0;pointer-events:none}
 .err{display:none;font-size:.82rem;font-weight:600;color:var(--danger);margin-top:6px}
 .err.show{display:block}
+.formerr{text-align:center;margin-top:10px}
 
 /* Selector chips & collapsible extra options */
 .svcchips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:4px}

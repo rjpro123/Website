@@ -284,6 +284,7 @@
   var form = document.getElementById("mailForm");
   var submitBtn = form ? form.querySelector(".btnsubmit") : null;
   var errEl = document.querySelector('[dataerrfor="photos"]');
+  var submitErrEl = document.querySelector('[dataerrfor="submit"]');
 
   var queue = [];
   var objectUrls = [];
@@ -291,14 +292,20 @@
   var pendingFiles = 0;
   var inFlightKeys = {};
   var processing = false;
+  var submitting = false;
   var sendNoticeTimer = null;
-  var submitResetTimer = null;
   var submitResetTimer = null;
 
   function showError(msgText){
     if (!errEl) return;
     errEl.textContent = msgText || "";
     errEl.classList.toggle("show", !!msgText);
+  }
+
+  function showSubmitError(msgText){
+    if (!submitErrEl) return;
+    submitErrEl.textContent = msgText || "";
+    submitErrEl.classList.toggle("show", !!msgText);
   }
 
   function formatSize(bytes){
@@ -646,6 +653,12 @@
     form.addEventListener("change", saveDraft);
 
     form.addEventListener("submit", function(e){
+      if (submitting){
+        e.preventDefault();
+        return;
+      }
+      showSubmitError("");
+
       if (nameInput) nameInput.value = nameInput.value.trim();
       if (msgInput) msgInput.value = msgInput.value.trim();
       if (suburbInput) suburbInput.value = suburbInput.value.trim();
@@ -701,6 +714,32 @@
         clearTimeout(submitResetTimer);
         submitResetTimer = null;
       }
+
+      function restoreSubmitUI(){
+        submitting = false;
+        if (sendNoticeTimer){
+          clearTimeout(sendNoticeTimer);
+          sendNoticeTimer = null;
+        }
+        if (submitResetTimer){
+          clearTimeout(submitResetTimer);
+          submitResetTimer = null;
+        }
+        if (submitBtn){
+          submitBtn.disabled = false;
+          submitBtn.textContent = "Send Message";
+        }
+        if (statusEl){
+          if (queue.length){
+            statusEl.textContent = queue.length + " of " + MAX_FILES + " photo" + (queue.length === 1 ? "" : "s") + " \u00b7 " + formatSize(totalBytes(queue)) + " of 10 MB";
+            statusEl.hidden = false;
+          } else {
+            statusEl.textContent = "";
+            statusEl.hidden = true;
+          }
+        }
+      }
+
       if (submitBtn){
         submitBtn.disabled = true;
         if (queue.length){
@@ -714,16 +753,67 @@
         } else {
           submitBtn.textContent = "Sending...";
         }
-        submitResetTimer = setTimeout(function(){
-          submitResetTimer = null;
-          if (sendNoticeTimer){
-            clearTimeout(sendNoticeTimer);
-            sendNoticeTimer = null;
-          }
-          submitBtn.disabled = false;
-          submitBtn.textContent = "Send Message";
-        }, 30000);
       }
+
+      var rawAction = form.getAttribute("action") || "";
+      var canAjax = typeof window.fetch === "function" && typeof window.FormData === "function" && /formsubmit\.co/i.test(rawAction);
+      if (!canAjax){
+        if (submitBtn){
+          submitResetTimer = setTimeout(restoreSubmitUI, 30000);
+        }
+        return;
+      }
+
+      e.preventDefault();
+      submitting = true;
+
+      var fd = new FormData();
+      Array.prototype.forEach.call(form.elements, function(el){
+        if (!el.name || el.disabled || el.type === "file" || el.name === "_next") return;
+        if ((el.type === "checkbox" || el.type === "radio") && !el.checked) return;
+        fd.append(el.name, el.value);
+      });
+      queue.slice(0, MAX_FILES).forEach(function(f, idx){
+        fd.append("photo" + (idx + 1), f, f.name || ("photo" + (idx + 1) + ".jpg"));
+      });
+
+      var ajaxAction = rawAction.replace(/^(https:\/\/formsubmit\.co\/)(?!ajax\/)/i, "$1ajax/");
+      var controller = typeof AbortController === "function" ? new AbortController() : null;
+      if (controller){
+        submitResetTimer = setTimeout(function(){
+          controller.abort();
+        }, 45000);
+      }
+
+      fetch(ajaxAction, {
+        method: "POST",
+        body: fd,
+        headers: { "Accept": "application/json" },
+        signal: controller ? controller.signal : undefined
+      }).then(function(res){
+        return res.json().catch(function(){ return {}; }).then(function(data){
+          return { ok: res.ok, data: data };
+        });
+      }).then(function(result){
+        var ok = result.ok && result.data && (result.data.success === true || result.data.success === "true");
+        if (!ok){
+          var msg = (result.data && result.data.message) ? String(result.data.message) : "Could not send your quote right now. Please try again.";
+          restoreSubmitUI();
+          showSubmitError(msg);
+          return;
+        }
+        if (sendNoticeTimer){ clearTimeout(sendNoticeTimer); sendNoticeTimer = null; }
+        if (submitResetTimer){ clearTimeout(submitResetTimer); submitResetTimer = null; }
+        try { sessionStorage.removeItem(DRAFT_KEY); } catch (err) {}
+        try { sessionStorage.setItem("swpageenter", "1"); } catch (err) {}
+        window.location.assign("thanks.html");
+      }).catch(function(err){
+        var isTimeout = err && err.name === "AbortError";
+        restoreSubmitUI();
+        showSubmitError(isTimeout
+          ? "Sending took too long. Please check your connection or attach fewer photos and try again."
+          : "Could not send your quote. Please check your internet connection and try again.");
+      });
     });
 
     window.addEventListener("pagehide", function(){
@@ -738,6 +828,7 @@
     });
 
     window.addEventListener("pageshow", function(e){
+      submitting = false;
       if (sendNoticeTimer){
         clearTimeout(sendNoticeTimer);
         sendNoticeTimer = null;
