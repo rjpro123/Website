@@ -3,10 +3,10 @@
 
   var MAX_FILES = 10;
   var MAX_BYTES = 10 * 1024 * 1024; // FormSubmit total attachment cap (10MB)
-  var MAX_DIM = 1200;               // Max width or height for fast upload
-  var JPEG_QUALITY = 0.72;
-  var COMPRESS_MIN_BYTES = 120 * 1024;
-  var TARGET_PHOTO_BYTES = 280 * 1024;
+  var MAX_DIM = 1024;               // Max width or height for fast upload
+  var JPEG_QUALITY = 0.65;
+  var COMPRESS_MIN_BYTES = 70 * 1024;
+  var TARGET_PHOTO_BYTES = 140 * 1024;
 
   var DRAFT_KEY = "swquotedraft";
 
@@ -477,7 +477,7 @@
         }
         encodeJpeg(img, w, h, MAX_DIM, JPEG_QUALITY).then(function(firstBlob){
           if (firstBlob && firstBlob.size > TARGET_PHOTO_BYTES){
-            return encodeJpeg(img, w, h, 960, 0.62).then(function(secondBlob){
+            return encodeJpeg(img, w, h, 800, 0.55).then(function(secondBlob){
               return (secondBlob && secondBlob.size < firstBlob.size) ? secondBlob : firstBlob;
             });
           }
@@ -580,7 +580,7 @@
     }
 
     var batchKeys = candidates.map(fileKey);
-    mapWithConcurrency(candidates, 2, function(orig){
+    mapWithConcurrency(candidates, 3, function(orig){
       var key = fileKey(orig);
       return compressImage(orig).then(function(out){
         out._origKey = key;
@@ -745,10 +745,8 @@
         if (queue.length){
           submitBtn.textContent = "Sending " + queue.length + " photo" + (queue.length === 1 ? "" : "s") + " (" + formatSize(totalBytes(queue)) + ")...";
           if (statusEl){
-            sendNoticeTimer = setTimeout(function(){
-              statusEl.textContent = "Uploading photos, almost done...";
-              statusEl.hidden = false;
-            }, 4000);
+            statusEl.textContent = "Uploading photos... 0%";
+            statusEl.hidden = false;
           }
         } else {
           submitBtn.textContent = "Sending...";
@@ -756,7 +754,7 @@
       }
 
       var rawAction = form.getAttribute("action") || "";
-      var canAjax = typeof window.fetch === "function" && typeof window.FormData === "function" && /formsubmit\.co/i.test(rawAction);
+      var canAjax = typeof window.FormData === "function" && (typeof window.XMLHttpRequest === "function" || typeof window.fetch === "function") && /formsubmit\.co/i.test(rawAction);
       if (!canAjax){
         if (submitBtn){
           submitResetTimer = setTimeout(restoreSubmitUI, 30000);
@@ -778,11 +776,67 @@
       });
 
       var ajaxAction = rawAction.replace(/^(https:\/\/formsubmit\.co\/)(?!ajax\/)/i, "$1ajax/");
+
+      function handleAjaxSuccess(resOk, data){
+        var ok = resOk && data && (data.success === true || data.success === "true");
+        if (!ok){
+          var rawMsg = (data && data.message) ? String(data.message) : "";
+          var isActivation = /needs?\s+activation|activate\s+form/i.test(rawMsg);
+          var msg = isActivation
+            ? "Our quote form is temporarily unavailable right now. Please try again shortly."
+            : (rawMsg || "Could not send your quote right now. Please try again.");
+          restoreSubmitUI();
+          showSubmitError(msg);
+          return;
+        }
+        if (sendNoticeTimer){ clearTimeout(sendNoticeTimer); sendNoticeTimer = null; }
+        if (submitResetTimer){ clearTimeout(submitResetTimer); submitResetTimer = null; }
+        try { sessionStorage.removeItem(DRAFT_KEY); } catch (err) {}
+        try { sessionStorage.setItem("swpageenter", "1"); } catch (err) {}
+        window.location.assign("thanks.html");
+      }
+
+      if (typeof window.XMLHttpRequest === "function"){
+        var xhr = new XMLHttpRequest();
+        xhr.open("POST", ajaxAction, true);
+        xhr.setRequestHeader("Accept", "application/json");
+        xhr.timeout = 90000;
+
+        if (xhr.upload && queue.length && statusEl){
+          xhr.upload.addEventListener("progress", function(evt){
+            if (!evt.lengthComputable) return;
+            var pct = Math.min(100, Math.round((evt.loaded / evt.total) * 100));
+            statusEl.textContent = pct < 100 ? ("Uploading photos... " + pct + "%") : "Almost done, sending email...";
+            statusEl.hidden = false;
+          });
+          xhr.upload.addEventListener("load", function(){
+            statusEl.textContent = "Almost done, sending email...";
+            statusEl.hidden = false;
+          });
+        }
+
+        xhr.onload = function(){
+          var data = {};
+          try { data = xhr.responseText ? JSON.parse(xhr.responseText) : {}; } catch (err) {}
+          handleAjaxSuccess(xhr.status >= 200 && xhr.status < 300, data);
+        };
+        xhr.onerror = function(){
+          restoreSubmitUI();
+          showSubmitError("Could not send your quote. Please check your internet connection and try again.");
+        };
+        xhr.ontimeout = function(){
+          restoreSubmitUI();
+          showSubmitError("Sending took too long. Please check your connection or attach fewer photos and try again.");
+        };
+        xhr.send(fd);
+        return;
+      }
+
       var controller = typeof AbortController === "function" ? new AbortController() : null;
       if (controller){
         submitResetTimer = setTimeout(function(){
           controller.abort();
-        }, 45000);
+        }, 90000);
       }
 
       fetch(ajaxAction, {
@@ -795,18 +849,7 @@
           return { ok: res.ok, data: data };
         });
       }).then(function(result){
-        var ok = result.ok && result.data && (result.data.success === true || result.data.success === "true");
-        if (!ok){
-          var msg = (result.data && result.data.message) ? String(result.data.message) : "Could not send your quote right now. Please try again.";
-          restoreSubmitUI();
-          showSubmitError(msg);
-          return;
-        }
-        if (sendNoticeTimer){ clearTimeout(sendNoticeTimer); sendNoticeTimer = null; }
-        if (submitResetTimer){ clearTimeout(submitResetTimer); submitResetTimer = null; }
-        try { sessionStorage.removeItem(DRAFT_KEY); } catch (err) {}
-        try { sessionStorage.setItem("swpageenter", "1"); } catch (err) {}
-        window.location.assign("thanks.html");
+        handleAjaxSuccess(result.ok, result.data);
       }).catch(function(err){
         var isTimeout = err && err.name === "AbortError";
         restoreSubmitUI();

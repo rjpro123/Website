@@ -27,15 +27,33 @@
     nav.scrollLeft = Math.max(0, offset);
   }
 
-  // Hover glow tracking for desktop pointers
-  var GLOW_SELECTOR = ".tab,.svcchip,.areapill,.uploadbtn,.btnprimary,.showplaybtn,.shownav";
+  // Hover glow tracking for desktop pointers (throttled per animation frame)
+  var GLOW_SELECTOR = ".tab,.svcchip,.areapill,.uploadbtn,.btnprimary,.showplaybtn,.shownav,.mailform,.priceguide,.whattoexpect,.serviceareas,.faqsection,.svc,.staffcard,.ctaband";
+  var glowTarget = null;
+  var glowX = 0;
+  var glowY = 0;
+  var glowTick = false;
+  var flushButtonGlow = function(){
+    glowTick = false;
+    if (!glowTarget) return;
+    var rect = glowTarget.getBoundingClientRect();
+    glowTarget.style.setProperty("--mx", (glowX - rect.left).toFixed(1) + "px");
+    glowTarget.style.setProperty("--my", (glowY - rect.top).toFixed(1) + "px");
+  };
   var updateButtonGlow = function(e){
     if (e.pointerType === "touch") return;
     var btn = e.target && e.target.closest ? e.target.closest(GLOW_SELECTOR) : null;
     if (!btn) return;
-    var rect = btn.getBoundingClientRect();
-    btn.style.setProperty("--mx", (e.clientX - rect.left).toFixed(1) + "px");
-    btn.style.setProperty("--my", (e.clientY - rect.top).toFixed(1) + "px");
+    glowTarget = btn;
+    glowX = e.clientX;
+    glowY = e.clientY;
+    if (glowTick) return;
+    glowTick = true;
+    if (typeof window.requestAnimationFrame === "function"){
+      window.requestAnimationFrame(flushButtonGlow);
+    } else {
+      flushButtonGlow();
+    }
   };
   document.addEventListener("pointerover", updateButtonGlow);
   document.addEventListener("pointermove", updateButtonGlow);
@@ -260,5 +278,212 @@
   window.addEventListener("pageshow", function(e){
     clearVeil();
     if (e.persisted) clearEnter();
+  });
+})();
+
+(function(){
+  "use strict";
+
+  /* ---------------- Top eucalyptus scroll progress hairline ---------------- */
+  var bar = document.createElement("div");
+  bar.className = "scrollline ishidden";
+  bar.setAttribute("aria-hidden", "true");
+  var fill = document.createElement("div");
+  fill.className = "scrolllinefill";
+  bar.appendChild(fill);
+  document.body.appendChild(bar);
+
+  var scrollTick = false;
+  function updateScrollLine(){
+    scrollTick = false;
+    var doc = document.documentElement;
+    var scrollTop = window.pageYOffset || doc.scrollTop || 0;
+    var maxScroll = Math.max(0, (doc.scrollHeight || 0) - (window.innerHeight || doc.clientHeight || 0));
+    if (maxScroll < 40){
+      bar.classList.add("ishidden");
+      fill.style.transform = "scaleX(0)";
+      return;
+    }
+    bar.classList.remove("ishidden");
+    var ratio = Math.min(1, Math.max(0, scrollTop / maxScroll));
+    fill.style.transform = "scaleX(" + ratio.toFixed(4) + ")";
+  }
+  function queueScrollLine(){
+    if (scrollTick) return;
+    scrollTick = true;
+    if (typeof window.requestAnimationFrame === "function"){
+      window.requestAnimationFrame(updateScrollLine);
+    } else {
+      updateScrollLine();
+    }
+  }
+  window.addEventListener("scroll", queueScrollLine, { passive: true });
+  window.addEventListener("resize", queueScrollLine, { passive: true });
+  window.addEventListener("orientationchange", queueScrollLine, { passive: true });
+  window.addEventListener("load", queueScrollLine);
+  window.addEventListener("pageshow", queueScrollLine);
+  queueScrollLine();
+
+  /* ---------------- Soft one-shot scroll reveals ---------------- */
+  var reduceMQ = window.matchMedia ? window.matchMedia("(prefers-reduced-motion: reduce)") : { matches: false };
+  if (reduceMQ.matches || typeof window.IntersectionObserver !== "function") return;
+
+  var REVEAL_SELECTOR = ".priceguide,.whattoexpect,.serviceareas,.faqsection,.svc,.staffcard,.ctaband";
+  var items = Array.prototype.slice.call(document.querySelectorAll(REVEAL_SELECTOR));
+  if (!items.length) return;
+
+  var vh = window.innerHeight || document.documentElement.clientHeight || 800;
+  var pending = [];
+
+  items.forEach(function(el, idx){
+    var rect = el.getBoundingClientRect();
+    el.classList.add("revealitem");
+    if (rect.top < vh * 0.96){
+      el.classList.add("isvisible");
+    } else {
+      var parent = el.parentElement;
+      var sibIdx = parent ? Array.prototype.indexOf.call(parent.children, el) : idx;
+      var step = Math.max(0, sibIdx % 3) * 55;
+      if (step > 0) el.style.setProperty("--rdelay", step + "ms");
+      pending.push(el);
+    }
+  });
+
+  if (!pending.length) return;
+  document.documentElement.classList.add("revealready");
+
+  var observer = new IntersectionObserver(function(entries){
+    entries.forEach(function(entry){
+      if (!entry.isIntersecting) return;
+      entry.target.classList.add("isvisible");
+      observer.unobserve(entry.target);
+    });
+  }, {
+    threshold: 0.06,
+    rootMargin: "0px 0px -24px 0px"
+  });
+
+  pending.forEach(function(el){
+    observer.observe(el);
+  });
+
+  window.addEventListener("pageshow", function(e){
+    if (e && e.persisted){
+      pending.forEach(function(el){
+        var r = el.getBoundingClientRect();
+        if (r.top < (window.innerHeight || 800) * 0.98){
+          el.classList.add("isvisible");
+          observer.unobserve(el);
+        }
+      });
+    }
+  });
+})();
+
+(function(){
+  "use strict";
+
+  /* ---------------- Smooth FAQ & quote-option accordions ---------------- */
+  var ACCORDION_SELECTOR = "details.faqitem, details.moreopts";
+  var accordions = document.querySelectorAll(ACCORDION_SELECTOR);
+  if (!accordions.length || typeof Element.prototype.animate !== "function") return;
+
+  var reduceMQ = window.matchMedia ? window.matchMedia("(prefers-reduced-motion: reduce)") : { matches: false };
+
+  function finishAccordion(details, isOpen){
+    details._swAnim = null;
+    details._swBodyAnim = null;
+    details._swState = "";
+    details.style.height = "";
+    details.classList.remove("isanimating", "isclosing");
+    if (!isOpen) details.open = false;
+  }
+
+  function cancelAccordion(details){
+    if (details._swAnim){
+      details._swAnim.onfinish = null;
+      details._swAnim.cancel();
+      details._swAnim = null;
+    }
+    if (details._swBodyAnim){
+      details._swBodyAnim.cancel();
+      details._swBodyAnim = null;
+    }
+  }
+
+  Array.prototype.forEach.call(accordions, function(details){
+    var summary = details.querySelector("summary");
+    if (!summary) return;
+    var body = details.querySelector(".moreoptsbody, p");
+
+    summary.addEventListener("click", function(e){
+      if (reduceMQ.matches) return;
+      e.preventDefault();
+
+      var currentlyClosing = details._swState === "closing";
+      var shouldOpen = !details.open || currentlyClosing;
+      var startH = details.getBoundingClientRect().height;
+      var startOpacity = 0;
+
+      if (body && currentlyClosing){
+        var curOp = parseFloat(window.getComputedStyle(body).opacity);
+        if (!isNaN(curOp)) startOpacity = curOp;
+      }
+
+      cancelAccordion(details);
+      details.classList.add("isanimating");
+
+      if (shouldOpen){
+        details.classList.remove("isclosing");
+        details._swState = "opening";
+        details.style.height = "";
+        details.open = true;
+        var endH = details.getBoundingClientRect().height;
+        details.style.height = startH + "px";
+
+        var openAnim = details.animate(
+          [{ height: startH + "px" }, { height: endH + "px" }],
+          { duration: 240, easing: "cubic-bezier(0.16, 1, 0.3, 1)" }
+        );
+        details._swAnim = openAnim;
+        if (body){
+          details._swBodyAnim = body.animate(
+            [
+              { opacity: startOpacity, transform: "translateY(-4px)" },
+              { opacity: 1, transform: "translateY(0)" }
+            ],
+            { duration: 220, easing: "cubic-bezier(0.16, 1, 0.3, 1)" }
+          );
+        }
+        openAnim.onfinish = function(){ finishAccordion(details, true); };
+      } else {
+        details.classList.add("isclosing");
+        details._swState = "closing";
+        var cs = window.getComputedStyle(details);
+        var vertExtras =
+          (parseFloat(cs.paddingTop) || 0) +
+          (parseFloat(cs.paddingBottom) || 0) +
+          (parseFloat(cs.borderTopWidth) || 0) +
+          (parseFloat(cs.borderBottomWidth) || 0);
+        var closedH = summary.getBoundingClientRect().height + vertExtras;
+        var bodyStartOp = body ? (parseFloat(window.getComputedStyle(body).opacity) || 1) : 1;
+
+        var closeAnim = details.animate(
+          [{ height: startH + "px" }, { height: closedH + "px" }],
+          { duration: 210, easing: "cubic-bezier(0.16, 1, 0.3, 1)" }
+        );
+        details._swAnim = closeAnim;
+        if (body){
+          details._swBodyAnim = body.animate(
+            [
+              { opacity: bodyStartOp, transform: "translateY(0)" },
+              { opacity: 0, transform: "translateY(-3px)" }
+            ],
+            { duration: 170, easing: "ease-out" }
+          );
+        }
+        closeAnim.onfinish = function(){ finishAccordion(details, false); };
+      }
+    });
   });
 })();

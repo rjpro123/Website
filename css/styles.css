@@ -27,7 +27,16 @@ body{
   font-family:var(--body);background:var(--bg);color:var(--ink);line-height:1.55;
   -webkit-font-smoothing:antialiased;overflow-x:hidden;
   touch-action:manipulation;padding-bottom:env(safe-area-inset-bottom);
+  position:relative;
 }
+body::before{
+  content:"";position:fixed;inset:0;z-index:0;pointer-events:none;
+  background:
+    radial-gradient(ellipse 68% 42% at 50% -6%, rgba(62,126,86,.10) 0%, rgba(28,72,45,.045) 42%, transparent 74%),
+    radial-gradient(circle 42vw at 88% 82%, rgba(99,192,132,.055) 0%, transparent 66%),
+    radial-gradient(circle 36vw at 8% 58%, rgba(62,126,86,.045) 0%, transparent 68%);
+}
+main{position:relative;z-index:1}
 button,input,textarea{font:inherit;color:inherit}
 img{display:block;max-width:100%;height:auto}
 ::selection{background:var(--euc);color:#08180E}
@@ -38,8 +47,43 @@ a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible{
 
 .wrapwide{width:min(960px,100%);margin-inline:auto;padding-inline:18px}
 
+/* ---------- Top scroll progress hairline ---------- */
+.scrollline{
+  position:fixed;top:env(safe-area-inset-top, 0px);left:0;right:0;height:2px;z-index:200;
+  pointer-events:none;opacity:1;
+  transition:opacity .24s ease;
+}
+.scrollline.ishidden{opacity:0}
+.scrolllinefill{
+  width:100%;height:100%;
+  background:linear-gradient(90deg,var(--euc) 0%,var(--euc-bright) 72%,#9AE3B3 100%);
+  transform-origin:left center;
+  transform:scaleX(0);
+  will-change:transform;
+  box-shadow:0 0 8px rgba(99,192,132,.35);
+}
+
 /* ---------- Header & navigation ---------- */
-.siteheader{background:#000000;color:#fff;padding:26px 0 20px;position:relative;z-index:1}
+.siteheader{background:transparent;color:#fff;padding:26px 0 20px;position:relative;z-index:1}
+.siteheader::before{
+  content:"";position:absolute;top:0;left:0;right:0;bottom:-48px;z-index:-1;pointer-events:none;
+  background:
+    linear-gradient(180deg, rgba(0,0,0,.52) 0%, rgba(0,0,0,.34) 40%, rgba(0,0,0,.82) 80%, #000000 100%),
+    radial-gradient(ellipse 72% 88% at 50% 28%, rgba(16,42,26,.08) 0%, rgba(0,0,0,.72) 70%, #000000 100%),
+    url("../gallery/adelaidelawn640.webp") center 42% / cover no-repeat;
+  opacity:.34;
+  -webkit-mask-image:linear-gradient(180deg, #000 0%, #000 44%, transparent 100%);
+  mask-image:linear-gradient(180deg, #000 0%, #000 44%, transparent 100%);
+}
+@media (min-width:700px){
+  .siteheader::before{
+    background:
+      linear-gradient(180deg, rgba(0,0,0,.48) 0%, rgba(0,0,0,.30) 40%, rgba(0,0,0,.80) 80%, #000000 100%),
+      radial-gradient(ellipse 68% 86% at 50% 30%, rgba(16,42,26,.06) 0%, rgba(0,0,0,.74) 72%, #000000 100%),
+      url("../gallery/adelaidelawn.webp") center 42% / cover no-repeat;
+    opacity:.42;
+  }
+}
 .brand{display:flex;justify-content:center;align-items:center;text-align:center;width:100%}
 .brand a{display:block;line-height:0}
 .brandlogo{display:block;width:min(340px,88%);height:auto;margin:0 auto}
@@ -253,9 +297,11 @@ input:focus,textarea:focus{outline:none;border-color:var(--euc-bright);box-shado
 .moreopts summary::-webkit-details-marker{display:none}
 .moreopts summary::before{
   content:"+";font-size:1.2rem;font-weight:400;color:var(--euc-bright);
-  transition:transform .2s;display:inline-block;flex:none;
+  transition:transform .24s cubic-bezier(.16,1,.3,1);display:inline-block;flex:none;
 }
 .moreopts[open] summary::before{transform:rotate(45deg)}
+.moreopts.isclosing summary::before{transform:rotate(0deg)}
+.moreopts.isanimating{overflow:hidden}
 .moreopts summary:hover{color:var(--euc-bright)}
 .moreopts summary .optional{white-space:nowrap}
 .moreoptsbody{padding:4px 0 6px;border-top:1px solid rgba(99,192,132,.14)}
@@ -365,9 +411,11 @@ input:focus,textarea:focus{outline:none;border-color:var(--euc-bright);box-shado
 .faqitem summary::-webkit-details-marker{display:none}
 .faqitem summary::before{
   content:"+";font-size:1.2rem;font-weight:400;color:var(--euc-bright);
-  transition:transform .2s;display:inline-block;
+  transition:transform .24s cubic-bezier(.16,1,.3,1);display:inline-block;
 }
 .faqitem[open] summary::before{transform:rotate(45deg)}
+.faqitem.isclosing summary::before{transform:rotate(0deg)}
+.faqitem.isanimating{overflow:hidden}
 .faqitem summary:hover{color:var(--euc-bright)}
 .faqitem p{color:var(--muted);font-size:.85rem;line-height:1.6;margin:10px 0 0 24px}
 
@@ -677,10 +725,127 @@ body.lightboxopen{overflow:hidden}
 .copy{font-size:.78rem;color:var(--faint);text-align:center;margin:16px 0 0}
 @media (min-width:560px){.footermark{width:240px}}
 
+/* ---------- Shared subtle polish: card glow, tap feedback & scroll reveals ---------- */
+.mailform,
+.priceguide,
+.whattoexpect,
+.serviceareas,
+.faqsection,
+.svc,
+.staffcard,
+.ctaband{
+  position:relative;overflow:hidden;z-index:0;
+  border:1px solid rgba(99,192,132,.11);
+  transition:transform .28s cubic-bezier(.16,1,.3,1), border-color .28s cubic-bezier(.16,1,.3,1), box-shadow .28s cubic-bezier(.16,1,.3,1), background-color .28s ease;
+}
+.mailform::before,
+.priceguide::before,
+.whattoexpect::before,
+.serviceareas::before,
+.faqsection::before,
+.svc::before,
+.staffcard::before,
+.ctaband::before{
+  content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:-1;
+  opacity:0;
+  background:radial-gradient(280px circle at var(--mx, 50%) var(--my, 50%), rgba(99,192,132,.10) 0%, rgba(62,126,86,.04) 44%, transparent 74%);
+  transition:opacity .32s cubic-bezier(.16,1,.3,1);
+}
+.mailform::before,
+.priceguide::before,
+.whattoexpect::before,
+.serviceareas::before,
+.faqsection::before,
+.ctaband::before{
+  background:radial-gradient(420px circle at var(--mx, 50%) var(--my, 50%), rgba(99,192,132,.075) 0%, rgba(62,126,86,.025) 48%, transparent 76%);
+}
+
+@media (hover:hover) and (pointer:fine){
+  .svc:hover,
+  .staffcard:hover,
+  .ctaband:hover{
+    transform:translateY(-3px);
+    border-color:rgba(99,192,132,.34);
+    box-shadow:0 12px 28px rgba(4,18,10,.55), 0 0 0 1px rgba(99,192,132,.08);
+  }
+  .mailform:hover,
+  .priceguide:hover,
+  .whattoexpect:hover,
+  .serviceareas:hover,
+  .faqsection:hover{
+    border-color:rgba(99,192,132,.24);
+    box-shadow:0 10px 26px rgba(4,18,10,.40);
+  }
+  .mailform:hover::before,
+  .priceguide:hover::before,
+  .whattoexpect:hover::before,
+  .serviceareas:hover::before,
+  .faqsection:hover::before,
+  .svc:hover::before,
+  .staffcard:hover::before,
+  .ctaband:hover::before{
+    opacity:1;
+  }
+  .priceitem{transition:transform .22s cubic-bezier(.16,1,.3,1)}
+  .priceitem:hover{transform:translateX(2px)}
+  .priceitem:hover .pricemark{border-color:rgba(99,192,132,.5);background:rgba(99,192,132,.22)}
+}
+
+/* Crisp tactile tap press & soft glow feedback (mobile & click) */
+.tab:active,
+.tab.isactive:active,
+.svcchip:active,
+.svcchip.isselected:active,
+.areapill:active,
+.areapill.isselected:active,
+.showplaybtn:active,
+.showexpandbtn:active,
+.shownav:active{
+  transform:scale(.97);
+  box-shadow:0 0 0 1px rgba(99,192,132,.42), 0 0 16px rgba(99,192,132,.22);
+  transition-duration:.09s;
+}
+.btnprimary:active,
+.btnsubmit:active,
+.uploadbtn:active{
+  transform:scale(.982);
+  box-shadow:0 0 0 1px rgba(99,192,132,.45), 0 0 22px rgba(99,192,132,.24);
+  transition-duration:.09s;
+}
+.svc:active,
+.staffcard:active{
+  transform:scale(.986);
+  border-color:rgba(99,192,132,.38);
+  box-shadow:0 0 18px rgba(99,192,132,.14);
+  transition-duration:.11s;
+}
+.faqitem summary:active{
+  color:var(--euc-bright);
+  transition-duration:.08s;
+}
+
+/* Scroll reveal (only activates when JS adds html.revealready) */
+html.revealready .revealitem{
+  transition:opacity .52s cubic-bezier(.16,1,.3,1) var(--rdelay,0ms), transform .58s cubic-bezier(.16,1,.3,1) var(--rdelay,0ms), border-color .28s cubic-bezier(.16,1,.3,1), box-shadow .28s cubic-bezier(.16,1,.3,1);
+}
+html.revealready .revealitem:not(.isvisible){
+  opacity:0;
+  transform:translate3d(0,14px,0);
+  will-change:opacity,transform;
+}
+html.revealready .revealitem.isvisible{
+  opacity:1;
+}
+html.revealready .revealitem.isvisible:hover,
+html.revealready .revealitem.isvisible:active{
+  transition-delay:0ms;
+}
+
 /* ---------- Mobile & accessibility overrides ---------- */
 @media (hover:none){
-  .tab:hover,.btnprimary:hover,.btnsubmit:hover,.svcchip:hover,.uploadbtn:hover,.areapill:hover{transform:none}
-  .tab::before,.btnprimary::before,.svcchip::before,.uploadbtn::before,.areapill::before,.showplaybtn::before,.shownav::before{display:none}
+  .tab:hover,.btnprimary:hover,.btnsubmit:hover,.svcchip:hover,.uploadbtn:hover,.areapill:hover,.svc:hover,.staffcard:hover,.ctaband:hover{transform:none}
+  .tab::before,.btnprimary::before,.svcchip::before,.uploadbtn::before,.areapill::before,.showplaybtn::before,.shownav::before,
+  .mailform::before,.priceguide::before,.whattoexpect::before,.serviceareas::before,.faqsection::before,.svc::before,.staffcard::before,.ctaband::before{display:none}
   .tab:not(.isactive):hover{color:var(--muted);background-color:rgba(255,255,255,.05);border-bottom-color:transparent;box-shadow:none}
   .svcchip:not(.isselected):hover{color:var(--muted);background-color:var(--surface-2);border-color:rgba(99,192,132,.28);box-shadow:none}
   .areapill:not(.isselected):hover{color:var(--euc-bright);background-color:rgba(99,192,132,.1);border-color:rgba(99,192,132,.25);box-shadow:none}
@@ -747,6 +912,12 @@ body.lightboxopen{overflow:hidden}
   html.swentering main,html.swentering.swentered main,
   body.leaving > main{
     transform:none !important;transition:opacity .18s linear !important;
+  }
+  html.revealready .revealitem{opacity:1 !important;transform:none !important}
+  .scrolllinefill{box-shadow:none}
+  .tab:active,.svcchip:active,.areapill:active,.showplaybtn:active,.showexpandbtn:active,.shownav:active,
+  .btnprimary:active,.btnsubmit:active,.uploadbtn:active,.svc:active,.staffcard:active{
+    transform:none !important;
   }
   .showslide{transition:opacity .85s ease !important}
   .showslide.isprev{transition:opacity .3s ease .8s !important}
