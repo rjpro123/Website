@@ -216,7 +216,7 @@
   var moreOpts = document.getElementById("moreOpts");
   var optHiddenIds = ["mailYardSize", "mailFrequency", "mailGreenWaste", "mailTiming"];
   function syncMoreOpts(){
-    if (serviceOpts && servicesInput && servicesInput.value.trim()){
+    if (serviceOpts && chipWrap && chipWrap.querySelector(".svcchip.isselected")){
       serviceOpts.open = true;
     }
     if (!moreOpts) return;
@@ -284,7 +284,6 @@
   var form = document.getElementById("mailForm");
   var submitBtn = form ? form.querySelector(".btnsubmit") : null;
   var errEl = document.querySelector('[dataerrfor="photos"]');
-  var submitErrEl = document.querySelector('[dataerrfor="submit"]');
 
   var queue = [];
   var objectUrls = [];
@@ -300,12 +299,6 @@
     if (!errEl) return;
     errEl.textContent = msgText || "";
     errEl.classList.toggle("show", !!msgText);
-  }
-
-  function showSubmitError(msgText){
-    if (!submitErrEl) return;
-    submitErrEl.textContent = msgText || "";
-    submitErrEl.classList.toggle("show", !!msgText);
   }
 
   function formatSize(bytes){
@@ -450,6 +443,12 @@
       ctx.fillStyle = "#ffffff";
       ctx.fillRect(0, 0, tw, th);
       ctx.drawImage(img, 0, 0, tw, th);
+      if (typeof canvas.toBlob !== "function"){
+        canvas.width = 0;
+        canvas.height = 0;
+        resolve(null);
+        return;
+      }
       canvas.toBlob(function(blob){
         canvas.width = 0;
         canvas.height = 0;
@@ -507,11 +506,46 @@
     return (f.name || "") + "|" + (f.size || 0) + "|" + (f.lastModified || 0);
   }
 
+  function isHeicFile(f){
+    var t = (f && f.type ? f.type : "").toLowerCase();
+    var n = (f && f.name ? f.name : "");
+    return t.indexOf("image/heic") === 0 || t.indexOf("image/heif") === 0 || /\.(heic|heif)$/i.test(n);
+  }
+
   function isImageFile(f){
+    if (isHeicFile(f)) return false;
     var t = (f.type || "").toLowerCase();
-    var typeOk = t.indexOf("image/") === 0 && t.indexOf("image/heic") !== 0 && t.indexOf("image/heif") !== 0;
-    var nameOk = /\.(jpe?g|png|webp|gif|bmp|avif)$/i.test(f.name || "");
+    var n = (f.name || "");
+    if (t === "image/svg+xml" || /\.svg$/i.test(n)) return false;
+    var typeOk = t.indexOf("image/") === 0;
+    var nameOk = /\.(jpe?g|png|webp|gif|bmp|avif)$/i.test(n);
     return typeOk || nameOk;
+  }
+
+  function buildFileNotice(rejectedHeic, rejectedType, skipped, noneAdded){
+    var notices = [];
+    if (rejectedHeic > 0){
+      notices.push(
+        noneAdded
+          ? "iPhone HEIC/HEIF photos are not supported yet. Please attach a JPG, PNG, or screenshot instead."
+          : "iPhone HEIC/HEIF photos were skipped. Please attach JPG, PNG, or a screenshot for those."
+      );
+    }
+    if (rejectedType > 0){
+      notices.push(
+        noneAdded
+          ? "Please attach image files only (JPG, PNG or WEBP)."
+          : "Only supported image files were added (non image files skipped)."
+      );
+    }
+    if (skipped > 0){
+      notices.push(
+        noneAdded
+          ? "You can attach up to " + MAX_FILES + " photos. Remove one to add another."
+          : "You can attach up to " + MAX_FILES + " photos. Extra photos were skipped."
+      );
+    }
+    return notices.join(" ");
   }
 
   function addFiles(incoming){
@@ -519,10 +553,15 @@
     if (!files.length) return;
 
     var skipped = 0;
+    var rejectedHeic = 0;
     var rejectedType = 0;
     var candidates = [];
 
     files.forEach(function(f){
+      if (isHeicFile(f)){
+        rejectedHeic += 1;
+        return;
+      }
       if (!isImageFile(f)){
         rejectedType += 1;
         return;
@@ -543,11 +582,8 @@
     });
 
     if (!candidates.length){
-      if (rejectedType > 0){
-        renderQueue("Please attach image files only (JPG, PNG or WEBP).");
-      } else if (skipped > 0){
-        renderQueue("You can attach up to " + MAX_FILES + " photos. Remove one to add another.");
-      }
+      var emptyNotice = buildFileNotice(rejectedHeic, rejectedType, skipped, true);
+      if (emptyNotice) renderQueue(emptyNotice);
       return;
     }
 
@@ -595,10 +631,7 @@
       activeBatches = Math.max(0, activeBatches - 1);
       processing = activeBatches > 0;
       syncInput();
-      var notices = [];
-      if (rejectedType > 0) notices.push("Only image files were added (non image files skipped).");
-      if (skipped > 0) notices.push("You can attach up to " + MAX_FILES + " photos. Extra photos were skipped.");
-      renderQueue(notices.join(" "));
+      renderQueue(buildFileNotice(rejectedHeic, rejectedType, skipped, false));
     }).catch(function(){
       batchKeys.forEach(function(k){ delete inFlightKeys[k]; });
       pendingFiles = Math.max(0, pendingFiles - candidates.length);
@@ -615,12 +648,16 @@
         input.value = "";
         addFiles(picked);
       } else {
-        var validPicked = picked.filter(isImageFile).slice(0, MAX_FILES);
+        var heicPicked = picked.filter(isHeicFile).length;
+        var badPicked = picked.filter(function(f){ return !isHeicFile(f) && !isImageFile(f); }).length;
+        var validPicked = picked.filter(isImageFile);
+        var extraPicked = Math.max(0, validPicked.length - MAX_FILES);
+        validPicked = validPicked.slice(0, MAX_FILES);
         queue = validPicked;
-        if (validPicked.length !== picked.length){
+        if (heicPicked || badPicked || extraPicked){
           input.value = "";
           queue = [];
-          renderQueue("Please select up to " + MAX_FILES + " image files (JPG, PNG or WEBP).");
+          renderQueue(buildFileNotice(heicPicked, badPicked, extraPicked, true));
         } else {
           renderQueue();
         }
@@ -657,7 +694,6 @@
         e.preventDefault();
         return;
       }
-      showSubmitError("");
 
       if (nameInput) nameInput.value = nameInput.value.trim();
       if (msgInput) msgInput.value = msgInput.value.trim();
@@ -676,15 +712,10 @@
       if (processing){
         e.preventDefault();
         showError("Still preparing your photos. Please try again in a second.");
+        if (statusEl || errEl || dropZone || input){
+          (statusEl || errEl || dropZone || input).scrollIntoView({ behavior: prefersReducedMotion() ? "auto" : "smooth", block: "center" });
+        }
         return;
-      }
-      if (subjectInput && !subjectInput.value.trim()){
-        var sub = suburbInput && suburbInput.value.trim();
-        subjectInput.value = sub ? ("Quote enquiry for " + sub) : "Website quote enquiry";
-      }
-      var hiddenSubject = form.querySelector('input[name="_subject"]');
-      if (hiddenSubject && subjectInput && subjectInput.value.trim()){
-        hiddenSubject.value = subjectInput.value.trim() + " | Souwest Lawn & Garden";
       }
       var problem = filesOk(queue);
       if (problem){
@@ -694,6 +725,14 @@
           (dropZone || input).scrollIntoView({ behavior: prefersReducedMotion() ? "auto" : "smooth", block: "center" });
         }
         return;
+      }
+      if (subjectInput && !subjectInput.value.trim()){
+        var sub = suburbInput && suburbInput.value.trim();
+        subjectInput.value = sub ? ("Quote enquiry for " + sub) : "Website quote enquiry";
+      }
+      var hiddenSubject = form.querySelector('input[name="_subject"]');
+      if (hiddenSubject && subjectInput && subjectInput.value.trim()){
+        hiddenSubject.value = subjectInput.value.trim() + " | Souwest Lawn & Garden";
       }
       if (emailInput && emailInput.value){
         var replyInput = form.querySelector('input[name="_replyto"]');
@@ -717,6 +756,7 @@
 
       function restoreSubmitUI(){
         submitting = false;
+        try { sessionStorage.removeItem("swpageenter"); } catch (err) {}
         if (sendNoticeTimer){
           clearTimeout(sendNoticeTimer);
           sendNoticeTimer = null;
@@ -740,123 +780,31 @@
         }
       }
 
+      if (queue.length || (photoFields && photoFields.children.length)){
+        syncInput();
+      }
+      submitting = true;
+      try { sessionStorage.setItem("swpageenter", "1"); } catch (err) {}
+
       if (submitBtn){
         submitBtn.disabled = true;
         if (queue.length){
           submitBtn.textContent = "Sending " + queue.length + " photo" + (queue.length === 1 ? "" : "s") + " (" + formatSize(totalBytes(queue)) + ")...";
           if (statusEl){
-            statusEl.textContent = "Uploading photos... 0%";
+            statusEl.textContent = "Uploading photos, please keep this page open...";
             statusEl.hidden = false;
           }
+          sendNoticeTimer = setTimeout(function(){
+            if (statusEl && submitting){
+              statusEl.textContent = "Still uploading, almost done...";
+              statusEl.hidden = false;
+            }
+          }, 5000);
         } else {
           submitBtn.textContent = "Sending...";
         }
+        submitResetTimer = setTimeout(restoreSubmitUI, 45000);
       }
-
-      var rawAction = form.getAttribute("action") || "";
-      var canAjax = typeof window.FormData === "function" && (typeof window.XMLHttpRequest === "function" || typeof window.fetch === "function") && /formsubmit\.co/i.test(rawAction);
-      if (!canAjax){
-        if (submitBtn){
-          submitResetTimer = setTimeout(restoreSubmitUI, 30000);
-        }
-        return;
-      }
-
-      e.preventDefault();
-      submitting = true;
-
-      var fd = new FormData();
-      Array.prototype.forEach.call(form.elements, function(el){
-        if (!el.name || el.disabled || el.type === "file" || el.name === "_next") return;
-        if ((el.type === "checkbox" || el.type === "radio") && !el.checked) return;
-        fd.append(el.name, el.value);
-      });
-      queue.slice(0, MAX_FILES).forEach(function(f, idx){
-        fd.append("photo" + (idx + 1), f, f.name || ("photo" + (idx + 1) + ".jpg"));
-      });
-
-      var ajaxAction = rawAction.replace(/^(https:\/\/formsubmit\.co\/)(?!ajax\/)/i, "$1ajax/");
-
-      function handleAjaxSuccess(resOk, data){
-        var ok = resOk && data && (data.success === true || data.success === "true");
-        if (!ok){
-          var rawMsg = (data && data.message) ? String(data.message) : "";
-          var isActivation = /needs?\s+activation|activate\s+form/i.test(rawMsg);
-          var msg = isActivation
-            ? "Our quote form is temporarily unavailable right now. Please try again shortly."
-            : (rawMsg || "Could not send your quote right now. Please try again.");
-          restoreSubmitUI();
-          showSubmitError(msg);
-          return;
-        }
-        if (sendNoticeTimer){ clearTimeout(sendNoticeTimer); sendNoticeTimer = null; }
-        if (submitResetTimer){ clearTimeout(submitResetTimer); submitResetTimer = null; }
-        try { sessionStorage.removeItem(DRAFT_KEY); } catch (err) {}
-        try { sessionStorage.setItem("swpageenter", "1"); } catch (err) {}
-        window.location.assign("thanks.html");
-      }
-
-      if (typeof window.XMLHttpRequest === "function"){
-        var xhr = new XMLHttpRequest();
-        xhr.open("POST", ajaxAction, true);
-        xhr.setRequestHeader("Accept", "application/json");
-        xhr.timeout = 90000;
-
-        if (xhr.upload && queue.length && statusEl){
-          xhr.upload.addEventListener("progress", function(evt){
-            if (!evt.lengthComputable) return;
-            var pct = Math.min(100, Math.round((evt.loaded / evt.total) * 100));
-            statusEl.textContent = pct < 100 ? ("Uploading photos... " + pct + "%") : "Almost done, sending email...";
-            statusEl.hidden = false;
-          });
-          xhr.upload.addEventListener("load", function(){
-            statusEl.textContent = "Almost done, sending email...";
-            statusEl.hidden = false;
-          });
-        }
-
-        xhr.onload = function(){
-          var data = {};
-          try { data = xhr.responseText ? JSON.parse(xhr.responseText) : {}; } catch (err) {}
-          handleAjaxSuccess(xhr.status >= 200 && xhr.status < 300, data);
-        };
-        xhr.onerror = function(){
-          restoreSubmitUI();
-          showSubmitError("Could not send your quote. Please check your internet connection and try again.");
-        };
-        xhr.ontimeout = function(){
-          restoreSubmitUI();
-          showSubmitError("Sending took too long. Please check your connection or attach fewer photos and try again.");
-        };
-        xhr.send(fd);
-        return;
-      }
-
-      var controller = typeof AbortController === "function" ? new AbortController() : null;
-      if (controller){
-        submitResetTimer = setTimeout(function(){
-          controller.abort();
-        }, 90000);
-      }
-
-      fetch(ajaxAction, {
-        method: "POST",
-        body: fd,
-        headers: { "Accept": "application/json" },
-        signal: controller ? controller.signal : undefined
-      }).then(function(res){
-        return res.json().catch(function(){ return {}; }).then(function(data){
-          return { ok: res.ok, data: data };
-        });
-      }).then(function(result){
-        handleAjaxSuccess(result.ok, result.data);
-      }).catch(function(err){
-        var isTimeout = err && err.name === "AbortError";
-        restoreSubmitUI();
-        showSubmitError(isTimeout
-          ? "Sending took too long. Please check your connection or attach fewer photos and try again."
-          : "Could not send your quote. Please check your internet connection and try again.");
-      });
     });
 
     window.addEventListener("pagehide", function(){

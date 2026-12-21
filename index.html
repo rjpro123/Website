@@ -33,7 +33,7 @@
   <meta name="twitter:title" content="Souwest Lawn & Garden Service | Lawn & Garden Maintenance Adelaide">
   <meta name="twitter:description" content="Free quote for lawn and garden maintenance across Adelaide. Mowing, hedging, tree work, spraying, garden clean ups, new turf and more.">
   <meta name="twitter:image" content="https://rjpro123.github.io/Website/assets/ogimage.png">
-  <link rel="stylesheet" href="css/styles.css?v=207">
+  <link rel="stylesheet" href="css/styles.css?v=210">
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -218,14 +218,13 @@
           </label>
           <p class="uploadhint">Photos of the yard help us price it right. Up to 10 photos, 10MB total. Photos are resized automatically for fast sending.</p>
         </div>
-        <p class="uploadstatus" id="uploadStatus" hidden></p>
+        <p class="uploadstatus" id="uploadStatus" aria-live="polite" hidden></p>
         <div class="thumbs" id="thumbs"></div>
         <div id="photoFields" hidden></div>
-        <p class="err" dataerrfor="photos"></p>
+        <p class="err" dataerrfor="photos" role="alert"></p>
       </div>
 
       <button type="submit" class="btnsubmit">Send Message</button>
-      <p class="err formerr" dataerrfor="submit" role="alert"></p>
       <p class="formtrust">Fully insured &middot; Free no obligation quote &middot; Pay when the job is done</p>
 
     </form>
@@ -352,7 +351,7 @@
 
 </main>
 
-<script src="js/app.js?v=5"></script>
-<script src="js/email.js?v=190"></script>
+<script src="js/app.js?v=7"></script>
+<script src="js/email.js?v=194"></script>
 </body>
 </html>

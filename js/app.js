@@ -20,11 +20,17 @@
     if (href && href === here){ a.classList.add("isactive"); a.setAttribute("aria-current", "page"); active = a; }
   });
   var nav = document.querySelector(".navtabs");
-  if (active && nav && nav.scrollWidth > nav.clientWidth){
-    var navRect = nav.getBoundingClientRect();
-    var tabRect = active.getBoundingClientRect();
-    var offset = (tabRect.left - navRect.left) + nav.scrollLeft - (nav.clientWidth / 2) + (tabRect.width / 2);
-    nav.scrollLeft = Math.max(0, offset);
+  var centerActiveTab = function(){
+    if (active && nav && nav.scrollWidth > nav.clientWidth){
+      var navRect = nav.getBoundingClientRect();
+      var tabRect = active.getBoundingClientRect();
+      var offset = (tabRect.left - navRect.left) + nav.scrollLeft - (nav.clientWidth / 2) + (tabRect.width / 2);
+      nav.scrollLeft = Math.max(0, offset);
+    }
+  };
+  centerActiveTab();
+  if (document.fonts && document.fonts.ready){
+    document.fonts.ready.then(centerActiveTab, function(){});
   }
 
   // Hover glow tracking for desktop pointers (throttled per animation frame)
@@ -359,8 +365,8 @@
       observer.unobserve(entry.target);
     });
   }, {
-    threshold: 0.06,
-    rootMargin: "0px 0px -24px 0px"
+    threshold: 0.01,
+    rootMargin: "0px 0px -12px 0px"
   });
 
   pending.forEach(function(el){
@@ -370,6 +376,7 @@
   window.addEventListener("pageshow", function(e){
     if (e && e.persisted){
       pending.forEach(function(el){
+        if (el.classList.contains("isvisible")) return;
         var r = el.getBoundingClientRect();
         if (r.top < (window.innerHeight || 800) * 0.98){
           el.classList.add("isvisible");
@@ -439,7 +446,6 @@
         details.style.height = "";
         details.open = true;
         var endH = details.getBoundingClientRect().height;
-        details.style.height = startH + "px";
 
         var openAnim = details.animate(
           [{ height: startH + "px" }, { height: endH + "px" }],
@@ -466,7 +472,9 @@
           (parseFloat(cs.borderTopWidth) || 0) +
           (parseFloat(cs.borderBottomWidth) || 0);
         var closedH = summary.getBoundingClientRect().height + vertExtras;
-        var bodyStartOp = body ? (parseFloat(window.getComputedStyle(body).opacity) || 1) : 1;
+        var parsedOp = body ? parseFloat(window.getComputedStyle(body).opacity) : NaN;
+        var bodyStartOp = isNaN(parsedOp) ? 1 : parsedOp;
+        details.style.height = closedH + "px";
 
         var closeAnim = details.animate(
           [{ height: startH + "px" }, { height: closedH + "px" }],

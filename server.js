@@ -37,7 +37,7 @@ function isAllowedPublicPath(cleanPath) {
   if (!PUBLIC_ASSET_PREFIXES.some((prefix) => cleanPath.startsWith(prefix))) {
     return false;
   }
-  if (cleanPath === '/gallery/readme.txt' || cleanPath.endsWith('.txt') || cleanPath.endsWith('.md')) {
+  if (cleanPath.endsWith('.txt') || cleanPath.endsWith('.md')) {
     return false;
   }
   return true;
@@ -151,7 +151,7 @@ app.use((req, res, next) => {
     compressor.on('error', () => {
       cleanup();
       if (compressor && !compressor.destroyed) compressor.destroy();
-      origEnd();
+      if (!res.writableEnded) origEnd();
     });
   }
 
@@ -220,20 +220,35 @@ app.use((req, res, next) => {
   const qIdx = req.url.indexOf('?');
   const qs = qIdx !== -1 ? req.url.slice(qIdx) : '';
   const lp = req.path.toLowerCase();
-  if (lp === '/index' || lp === '/index/' || lp === '/index.html/') {
-    return res.redirect(301, '/' + qs);
+  const cleanLp = lp.length > 1 ? lp.replace(/\/+$/, '') : lp;
+  if (cleanLp === '/404.html') return next();
+  if (cleanLp === '/index' || cleanLp === '/index.html') {
+    if (req.path !== '/' && !(req.path === '/index.html')) {
+      return res.redirect(301, '/' + qs);
+    }
+    return next();
   }
   if (
-    lp === '/gallery/' || lp === '/services/' || lp === '/staff/' || lp === '/thanks/' ||
-    lp === '/gallery.html/' || lp === '/services.html/' || lp === '/staff.html/' || lp === '/thanks.html/'
+    cleanLp === '/gallery' || cleanLp === '/services' || cleanLp === '/staff' || cleanLp === '/thanks' ||
+    cleanLp === '/gallery.html' || cleanLp === '/services.html' || cleanLp === '/staff.html' || cleanLp === '/thanks.html'
   ) {
-    return res.redirect(301, lp.replace(/\.html\/$/, '').replace(/\/$/, '') + qs);
+    if (lp !== cleanLp) {
+      return res.redirect(301, cleanLp.replace(/\.html$/, '') + qs);
+    }
+  } else if (cleanLp === '/robots.txt' || cleanLp === '/sitemap.xml' || cleanLp === '/manifest.webmanifest') {
+    if (lp !== cleanLp) {
+      return res.redirect(301, cleanLp + qs);
+    }
   }
-  const cleanLp = lp.length > 1 ? lp.replace(/\/+$/, '') : lp;
   if (req.path !== lp && PUBLIC_EXACT_PATHS.has(cleanLp)) {
     return res.redirect(301, cleanLp + qs);
   }
   next();
+});
+
+// Serve 404.html with proper 404 status even when requested directly
+app.get('/404.html', (req, res) => {
+  res.status(404).sendFile(path.join(__dirname, '404.html'));
 });
 
 // Serve gallery.html for /gallery to prevent directory redirect collision
