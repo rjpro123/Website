@@ -782,6 +782,8 @@
 
       if (queue.length || (photoFields && photoFields.children.length)){
         syncInput();
+      } else if (input && photoFields && typeof DataTransfer !== "undefined"){
+        input.removeAttribute("name");
       }
       submitting = true;
       try { sessionStorage.setItem("swpageenter", "1"); } catch (err) {}

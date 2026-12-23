@@ -6,6 +6,9 @@
 (function(){
   "use strict";
 
+  var reduceMQ = window.matchMedia ? window.matchMedia("(prefers-reduced-motion: reduce)") : { matches: false };
+
+(function(){
   // Footer year
   var yearEl = document.getElementById("year");
   if (yearEl) yearEl.textContent = new Date().getFullYear();
@@ -34,7 +37,7 @@
   }
 
   // Hover glow tracking for desktop pointers (throttled per animation frame)
-  var GLOW_SELECTOR = ".tab,.svcchip,.areapill,.uploadbtn,.btnprimary,.showplaybtn,.shownav,.mailform,.priceguide,.whattoexpect,.serviceareas,.faqsection,.svc,.staffcard,.ctaband";
+  var GLOW_SELECTOR = ".tab,.svcchip,.areapill,.uploadbtn,.btnprimary,.showplaybtn,.showexpandbtn,.shownav,.mailform,.priceguide,.whattoexpect,.serviceareas,.faqsection,.svc,.staffcard,.ctaband";
   var glowTarget = null;
   var glowX = 0;
   var glowY = 0;
@@ -61,8 +64,10 @@
       flushButtonGlow();
     }
   };
-  document.addEventListener("pointerover", updateButtonGlow);
-  document.addEventListener("pointermove", updateButtonGlow);
+  if (window.matchMedia && window.matchMedia("(hover: hover) and (pointer: fine)").matches){
+    document.addEventListener("pointerover", updateButtonGlow);
+    document.addEventListener("pointermove", updateButtonGlow);
+  }
 
   // Ensure FormSubmit _next and _url match the current origin
   var nextInputs = document.querySelectorAll('input[name="_next"]');
@@ -117,9 +122,6 @@
 })();
 
 (function(){
-  "use strict";
-
-  var reduceMQ = window.matchMedia ? window.matchMedia("(prefers-reduced-motion: reduce)") : { matches: false };
   var reduced = reduceMQ.matches;
   var navigating = false;
   var veil = null;
@@ -186,7 +188,10 @@
   }
 
   function onHoverOrTouch(e){
-    var anchor = e.target && e.target.closest ? e.target.closest("a") : null;
+    var target = e.target;
+    if (!target || !target.closest) return;
+    if (e.type === "pointerenter" && target.tagName !== "A") return;
+    var anchor = target.tagName === "A" ? target : target.closest("a");
     if (!anchor) return;
     var url = resolveInternalUrl(anchor);
     if (url) prefetchUrl(url);
@@ -288,8 +293,6 @@
 })();
 
 (function(){
-  "use strict";
-
   /* ---------------- Top eucalyptus scroll progress hairline ---------------- */
   var bar = document.createElement("div");
   bar.className = "scrollline ishidden";
@@ -331,7 +334,6 @@
   queueScrollLine();
 
   /* ---------------- Soft one-shot scroll reveals ---------------- */
-  var reduceMQ = window.matchMedia ? window.matchMedia("(prefers-reduced-motion: reduce)") : { matches: false };
   if (reduceMQ.matches || typeof window.IntersectionObserver !== "function") return;
 
   var REVEAL_SELECTOR = ".priceguide,.whattoexpect,.serviceareas,.faqsection,.svc,.staffcard,.ctaband";
@@ -388,14 +390,10 @@
 })();
 
 (function(){
-  "use strict";
-
   /* ---------------- Smooth FAQ & quote-option accordions ---------------- */
   var ACCORDION_SELECTOR = "details.faqitem, details.moreopts";
   var accordions = document.querySelectorAll(ACCORDION_SELECTOR);
   if (!accordions.length || typeof Element.prototype.animate !== "function") return;
-
-  var reduceMQ = window.matchMedia ? window.matchMedia("(prefers-reduced-motion: reduce)") : { matches: false };
 
   function finishAccordion(details, isOpen){
     details._swAnim = null;
@@ -495,3 +493,127 @@
     });
   });
 })();
+
+(function(){
+  /* ---------------- Randomized green circle pulse opacities (desktop only) ---------------- */
+  if (!window.matchMedia) return;
+  var desktopMQ = window.matchMedia("(hover: hover) and (pointer: fine) and (min-width: 768px)");
+  var root = document.documentElement;
+  var timers = [null, null, null];
+  var goingUp = [true, false, true];
+  var fromOp = [0.62, 0.52, 0.46];
+  var targets = [0.62, 0.52, 0.46];
+  var startedAt = [0, 0, 0];
+  var durs = [1, 1, 1];
+  var running = false;
+
+  function rand(min, max){
+    return min + Math.random() * (max - min);
+  }
+
+  function currentOp(idx){
+    var elapsed = Date.now() - startedAt[idx];
+    var dur = durs[idx] || 1;
+    var t = Math.min(1, Math.max(0, elapsed / dur));
+    var eased = t * t * (3 - 2 * t);
+    return fromOp[idx] + (targets[idx] - fromOp[idx]) * eased;
+  }
+
+  function clearAllTimers(){
+    for (var i = 0; i < timers.length; i += 1){
+      if (timers[i]){
+        clearTimeout(timers[i]);
+        timers[i] = null;
+      }
+    }
+  }
+
+  function stepCircle(idx){
+    if (!running) return;
+    var n = idx + 1;
+    var otherHigh = 0;
+    var otherLow = 0;
+    for (var j = 0; j < targets.length; j += 1){
+      if (j === idx) continue;
+      var cur = currentOp(j);
+      if (Math.max(targets[j], cur) >= 0.38) otherHigh += 1;
+      else if (Math.min(targets[j], cur) < 0.25) otherLow += 1;
+    }
+
+    var up = goingUp[idx];
+    if (otherHigh >= 2) up = false;
+    else if (otherLow >= 2) up = true;
+    goingUp[idx] = !up;
+
+    var targetOpacity = up
+      ? rand(otherLow >= 2 ? 0.46 : 0.38, 1)
+      : rand(0, otherHigh >= 2 ? 0.16 : 0.18);
+    var targetScale = up ? rand(0.98, 1.14) : rand(0.82, 0.96);
+    var targetX = rand(-5, 5);
+    var targetY = rand(-4.5, 4.5);
+    var durMs = Math.round(rand(3200, 7800));
+    var pauseMs = up ? 0 : Math.round(rand(0, 1200));
+
+    fromOp[idx] = currentOp(idx);
+    targets[idx] = targetOpacity;
+    startedAt[idx] = Date.now();
+    durs[idx] = durMs;
+    root.style.setProperty("--d" + n, (durMs / 1000).toFixed(2) + "s");
+    root.style.setProperty("--p" + n, targetOpacity.toFixed(3));
+    root.style.setProperty("--s" + n, targetScale.toFixed(3));
+    root.style.setProperty("--x" + n, targetX.toFixed(2) + "vw");
+    root.style.setProperty("--y" + n, targetY.toFixed(2) + "vh");
+
+    timers[idx] = setTimeout(function(){
+      timers[idx] = null;
+      stepCircle(idx);
+    }, durMs + pauseMs);
+  }
+
+  function resetVars(){
+    fromOp = [0.62, 0.52, 0.46];
+    targets = [0.62, 0.52, 0.46];
+    startedAt = [0, 0, 0];
+    durs = [1, 1, 1];
+    for (var n = 1; n <= 3; n += 1){
+      root.style.removeProperty("--p" + n);
+      root.style.removeProperty("--s" + n);
+      root.style.removeProperty("--x" + n);
+      root.style.removeProperty("--y" + n);
+      root.style.removeProperty("--d" + n);
+    }
+  }
+
+  function syncPulses(){
+    var shouldRun = desktopMQ.matches && !reduceMQ.matches && !document.hidden;
+    if (!shouldRun){
+      running = false;
+      clearAllTimers();
+      if (!desktopMQ.matches || reduceMQ.matches) resetVars();
+      return;
+    }
+    if (running) return;
+    running = true;
+    for (var i = 0; i < 3; i += 1){
+      (function(idx){
+        timers[idx] = setTimeout(function(){
+          timers[idx] = null;
+          stepCircle(idx);
+        }, Math.round(idx * 900 + rand(60, 650)));
+      })(i);
+    }
+  }
+
+  if (desktopMQ.addEventListener) desktopMQ.addEventListener("change", syncPulses);
+  if (reduceMQ.addEventListener) reduceMQ.addEventListener("change", syncPulses);
+  document.addEventListener("visibilitychange", syncPulses);
+  window.addEventListener("pagehide", function(){
+    running = false;
+    clearAllTimers();
+  });
+  window.addEventListener("pageshow", syncPulses);
+
+  syncPulses();
+})();
+})();
+

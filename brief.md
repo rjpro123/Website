@@ -49,7 +49,7 @@ Kept alongside the code so future edits (incl. Google AI Studio) stay on-spec.
 - Slate Charcoal / near-black backgrounds (dark theme, matches the logo's dark ground)
 - Warm green highlights; no yellow/ochre (removed at owner's request)
 
-Current palette: black background #070907, cards #0D100D, inputs #111511, green text #B9E8C4, primary green #63C084
+Current palette: black background #020604, cards #0D100D, inputs #111511, green text #B9E8C4, primary green #63C084
 
 ## Header
 - Business header: Souwest Lawn & Garden Service (white wordmark -> sits on charcoal)
@@ -58,7 +58,7 @@ Current palette: black background #070907, cards #0D100D, inputs #111511, green 
 - Quick contact: Email for a Quote (no phone/SMS calls to action)
 
 ## Form (single page, no multi-step)
-Contact name, email, phone, subject, message and photo upload (up to 5 images), sent via FormSubmit.
+Contact name, email, phone, subject, message and photo upload (up to 10 images, 10MB total), sent via FormSubmit.
 
 ## Original form steps (removed - the site now uses one simple form)
 1. Contact & Suburb: full name (req), phone (req), email (optional), suburb/postcode (placeholder e.g. Marion, Brighton, Stirling) + helper copy
@@ -68,9 +68,10 @@ Contact name, email, phone, subject, message and photo upload (up to 5 images), 
 - Real-time client-side validation; success: "Thanks mate! We'll review your property details and reach out within 24 hours."
 
 ## Assets
-- assets/logo.png  - wide transparent wordmark (header)
-- assets/logo-mark.png - square mark (footer / social)
-- Files/Logo_00000 (1).png - original upload (black background)
+- assets/logo.png  - wide transparent wordmark (header & favicon)
+- assets/logofooter.webp - footer mark
+- assets/riley.webp - team photo
+- assets/ogimage.png - social share preview image
 
 ## Delivery
-- Quotes are emailed to rileyhutchins12@gmail.com (FormSubmit form post with photo attachments, plus the "Open email directly" fallback link)
+- Quotes are emailed to rileyhutchins12@gmail.com (standard multipart FormSubmit POST with photo attachments)

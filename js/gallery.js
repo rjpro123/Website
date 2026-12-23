@@ -61,26 +61,20 @@
 
   function preloadBatch(urls){
     var list = uniqueUrls(Array.isArray(urls) ? urls : []);
-    return Promise.all(list.map(loadSingle));
+    for (var i = 0; i < list.length; i += 1){
+      loadSingle(list[i]);
+    }
   }
 
   function pickPreloadUrl(item){
     if (!item) return "";
-    if (window.innerWidth < 700 && item.srcSet){
+    var effW = window.innerWidth * (window.devicePixelRatio || 1);
+    if (effW <= 640 && item.srcSet){
       var first = item.srcSet.split(",")[0].trim().split(/\s+/)[0];
       if (first) return first;
     }
     return item.src || "";
   }
-
-  window.galleryPreload = {
-    preloadBatch: preloadBatch,
-    pickUrl: pickPreloadUrl
-  };
-})();
-
-(function(){
-  "use strict";
 
   var show = document.getElementById("galleryShow");
   var viewport = document.getElementById("showViewport");
@@ -202,8 +196,8 @@
       sizes: "(min-width: 1240px) 1240px, 100vw",
       thumb: "gallery/photo1320.webp",
       fit: "contain",
-      alt: "Recent lawn and garden maintenance work in Adelaide (photo 1)",
-      title: "Recent lawn & garden work",
+      alt: "Trimmed low box hedge, steel garden edge and mowed lawn along white slatted fence in Adelaide",
+      title: "Trimmed border hedge & lawn",
       sub: "Adelaide, SA"
     },
     {
@@ -212,8 +206,8 @@
       sizes: "(min-width: 1240px) 1240px, 100vw",
       thumb: "gallery/photo2320.webp",
       fit: "contain",
-      alt: "Recent lawn and garden maintenance work in Adelaide (photo 2)",
-      title: "Recent lawn & garden work",
+      alt: "Freshly mowed backyard lawn framed by a curved trimmed border hedge and shrubs in Adelaide",
+      title: "Backyard lawn & curved hedge",
       sub: "Adelaide, SA"
     },
     {
@@ -222,8 +216,8 @@
       sizes: "(min-width: 1240px) 1240px, 100vw",
       thumb: "gallery/photo3320.webp",
       fit: "contain",
-      alt: "Recent lawn and garden maintenance work in Adelaide (photo 3)",
-      title: "Recent lawn & garden work",
+      alt: "Mowed courtyard lawn beside steps, garden bed and trimmed low hedge in Adelaide",
+      title: "Courtyard lawn & garden bed",
       sub: "Adelaide, SA"
     },
     {
@@ -232,8 +226,8 @@
       sizes: "(min-width: 1240px) 1240px, 100vw",
       thumb: "gallery/photo4320.webp",
       fit: "contain",
-      alt: "Recent lawn and garden maintenance work in Adelaide (photo 4)",
-      title: "Recent lawn & garden work",
+      alt: "Pruned boundary trees, shaped shrubs and trimmed border hedge beside mowed lawn in Adelaide",
+      title: "Boundary trees & box hedge",
       sub: "Adelaide, SA"
     },
     {
@@ -242,8 +236,8 @@
       sizes: "(min-width: 1240px) 1240px, 100vw",
       thumb: "gallery/photo5320.webp",
       fit: "contain",
-      alt: "Recent lawn and garden maintenance work in Adelaide (photo 5)",
-      title: "Recent lawn & garden work",
+      alt: "Close view of curved steel edging, trimmed box hedge and mulched garden bed in Adelaide",
+      title: "Curved edge & mulched bed",
       sub: "Adelaide, SA"
     },
     {
@@ -252,8 +246,8 @@
       sizes: "(min-width: 1240px) 1240px, 100vw",
       thumb: "gallery/photo6320.webp",
       fit: "contain",
-      alt: "Recent lawn and garden maintenance work in Adelaide (photo 6)",
-      title: "Recent lawn & garden work",
+      alt: "Mowed lawn curving past courtyard steps, garden bed and low trimmed hedge in Adelaide",
+      title: "Steps & trimmed front border",
       sub: "Adelaide, SA"
     }
   ];
@@ -360,12 +354,12 @@
       else thumbsWrap.scrollLeft = Math.max(0, targetLeft);
     }
 
-    if (window.galleryPreload && count > 1){
+    if (count > 1){
       var nextItem = photos[(index + 1) % count];
       var prevItem = photos[(index - 1 + count) % count];
-      window.galleryPreload.preloadBatch([
-        window.galleryPreload.pickUrl(nextItem),
-        window.galleryPreload.pickUrl(prevItem)
+      preloadBatch([
+        pickPreloadUrl(nextItem),
+        pickPreloadUrl(prevItem)
       ]);
     }
   }
@@ -437,12 +431,12 @@
       lbCaption.appendChild(span);
     }
     if (lbCount) lbCount.textContent = (lbIndex + 1) + " of " + photos.length;
-    if (window.galleryPreload && photos.length > 1){
+    if (photos.length > 1){
       var nextItem = photos[(lbIndex + 1) % photos.length];
       var prevItem = photos[(lbIndex - 1 + photos.length) % photos.length];
-      window.galleryPreload.preloadBatch([
-        window.galleryPreload.pickUrl(nextItem),
-        window.galleryPreload.pickUrl(prevItem)
+      preloadBatch([
+        pickPreloadUrl(nextItem),
+        pickPreloadUrl(prevItem)
       ]);
     }
   }
@@ -478,7 +472,7 @@
     renderLightbox();
   }
 
-  photos = GALLERY_PHOTOS.slice();
+  photos = GALLERY_PHOTOS;
   if (!photos.length) return;
 
   buildSlides();
@@ -657,20 +651,6 @@
       if (!dragging || (activePointerId !== null && e.pointerId !== activePointerId)) return;
       endDrag();
     });
-  } else {
-    viewport.addEventListener("touchstart", function(e){
-      if (!e.touches || e.touches.length !== 1) return;
-      if (e.target && e.target.closest && e.target.closest("button,a,.showthumbs")) return;
-      beginDrag(e.touches[0].clientX, e.touches[0].clientY, null);
-    }, { passive: true });
-
-    viewport.addEventListener("touchmove", function(e){
-      if (!dragging || !e.touches || e.touches.length !== 1) return;
-      moveDrag(e.touches[0].clientX, e.touches[0].clientY);
-    }, { passive: true });
-
-    viewport.addEventListener("touchend", endDrag, { passive: true });
-    viewport.addEventListener("touchcancel", endDrag, { passive: true });
   }
 
   window.addEventListener("blur", function(){
